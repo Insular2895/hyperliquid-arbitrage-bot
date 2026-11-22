@@ -18,11 +18,43 @@ La correction fonctionnelle suivante est tracée dans le
 Elle ajoute la couverture des composants, interfaces, opérations, scénarios et cartes
 fonctionnelles sans constituer une preuve d'implémentation ni une autorisation.
 
+La correction temporelle et de concurrence est tracée dans le
+[rapport Prompt 3/6](_analysis/f2_final_integration/PROMPT3_TEMPORAL_ARCHITECTURE_CORRECTION_REPORT.md).
+Elle clarifie l'ordre, les propriétaires, les files bornées, les workers, l'exécution asynchrone,
+la durabilité Recorder et le Replay déterministe sans sélectionner les politiques encore ouvertes.
+
+L'atlas profond et sa traçabilité fonctionnelle sont consolidés dans le
+[rapport Prompt 4](_analysis/f2_final_integration/PROMPT4_DEEP_ARCHITECTURE_MAPS_REPORT.md).
+Ils fournissent les cinq familles de cartes, la navigation L0–L3 et les routes
+composant → opération → contrat → scénario/test, sans modifier les contrats canoniques.
+
+La normalisation des sources de vérité est centralisée dans le
+[Canonical Source Index](CANONICAL_SOURCE_INDEX.md) et tracée dans le
+[rapport Prompt 5](_analysis/f2_final_integration/PROMPT5_CANONICAL_NORMALIZATION_REPORT.md).
+Cet index oriente vers les propriétaires, contrats, scénarios et décisions sans devenir une
+nouvelle autorité sémantique ni approuver le candidat. Le Prompt 5 reste provisoire avec
+`PRECONDITION_NOT_MET` tant que les livrables Prompt 1–3 n'ont pas été explicitement validés. Son
+[inventaire d'autorité documentaire](DOCUMENT_AUTHORITY_INVENTORY.md) expose la classification
+fichier par fichier sans transformer une analyse automatisée en approbation humaine.
+
+La préparation documentaire Codex du Prompt 6 reste extérieure aux autorités de domaine et se lit
+depuis les vues racine : [AGENTS](../AGENTS.md),
+[plan des 26 phases](../CODEX_IMPLEMENTATION_PLAN.md),
+[matrice contrats/tests](../PHASE_CONTRACT_TEST_MATRIX.md),
+[workflow](../CODEX_WORKFLOW.md), [Phase 1 readiness](../PHASE1_READINESS.md) et
+[rapport de readiness](../CODEX_READINESS_REPORT.md). Ces vues ne changent aucun contrat et
+n'autorisent aucune implémentation.
+
 PASS 00 cartographie les exigences, formules, concepts, conflits et destinations documentaires. PASS 01–10 reconstruisent Infrastructure, Participants, Simulator, Execution, Risk, Data/Replay, Inventory/Capital, Graph/Quant, Deployment/Security et Validation/Operations. PASS 11 audite les 110 contrats mathématiques. PASS 12 reconstruit séparément l'ordre technique et le parcours scientifique qui mène de la donnée à une capacité validée. PASS 13 assemble ces autorités dans une architecture transversale sans les remplacer. PASS 14 vérifie leurs interfaces, propriétaires, unités, états, modes et dépendances comme un seul système. PASS 15 rouvre les huit sources, vérifie leurs empreintes et leur couverture ligne par ligne, puis joint 2 577 unités PASS 00, 13 dérivations explicites et 79 récupérations documentées à leur sort final. PASS 16 fournit enfin un package fini de revue, de décisions, d'autorisation et de basculement sans s'auto-approuver.
 
 - [Final human review — Start here](./_review/00_REVIEW_START_HERE.md)
 - [Prompt 1/6 — global architecture correction report](./_analysis/f2_final_integration/PROMPT1_GLOBAL_ARCHITECTURE_CORRECTION_REPORT.md)
 - [Prompt 2/6 — functional architecture correction report](./_analysis/f2_final_integration/PROMPT2_FUNCTIONAL_ARCHITECTURE_CORRECTION_REPORT.md)
+- [Prompt 3/6 — temporal architecture correction report](./_analysis/f2_final_integration/PROMPT3_TEMPORAL_ARCHITECTURE_CORRECTION_REPORT.md)
+- [Prompt 4 — deep architecture maps report](./_analysis/f2_final_integration/PROMPT4_DEEP_ARCHITECTURE_MAPS_REPORT.md)
+- [Prompt 5 — canonical normalization report](./_analysis/f2_final_integration/PROMPT5_CANONICAL_NORMALIZATION_REPORT.md)
+- [Canonical source index — Codex navigation](./CANONICAL_SOURCE_INDEX.md)
+- [Document authority inventory — per-file classification](./DOCUMENT_AUTHORITY_INVENTORY.md)
 - [Master correction run — exact prompt/pass ledger](./_analysis/master_correction_run/MASTER_RUN_REPORT.md)
 - [Prompt-by-prompt coverage 01–21](./_analysis/master_correction_run/PROMPT_COVERAGE.md)
 - [Final documentation freeze — self-reference-safe F/B governance](./_analysis/master_correction_run/FINAL_DOCUMENTATION_FREEZE.md)
@@ -38,6 +70,8 @@ PASS 00 cartographie les exigences, formules, concepts, conflits et destinations
 - [00 — Master Architecture](00_MASTER_ARCHITECTURE.md)
 - [Architecture deep specs](deep-specs/architecture/README.md)
 - [Architecture visual atlas — Mermaid maps and walkthroughs](deep-specs/architecture/15_ARCHITECTURE_VISUAL_ATLAS.md)
+- [Deep map navigation and function traceability](deep-specs/architecture/16_DEEP_MAP_NAVIGATION_AND_TRACEABILITY.md)
+- [Architecture map metadata registry](deep-specs/architecture/17_ARCHITECTURE_MAP_METADATA_REGISTRY.md)
 - [PASS 13 evidence](./_analysis/pass13_master_architecture/PASS13_FINAL_REPORT.md)
 - [PASS 14 cross-domain consistency evidence](./_analysis/pass14_cross_domain_consistency/PASS14_FINAL_REPORT.md)
 - [PASS 15 source-by-source no-loss evidence](./_analysis/pass15_source_no_loss/PASS15_FINAL_REPORT.md)

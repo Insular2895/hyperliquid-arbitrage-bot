@@ -42,3 +42,16 @@ The initial mostly-inline Core evaluates in deterministic order, minimizing sche
 ## Required comparison
 
 Same Dataset, events/order, Graph/routes, formulas, models, q domain, Risk, capacity, config and resource profile. Report EventToDecision/Send tails, state age, queue wait, stale/deadline rates, evaluated/missed/selected candidates, fairness, reservations/conflicts, DecisionTrace differences, funnel outcomes and robust economics. Shadow precedes any capital-bearing consideration.
+
+| Comparison axis | `BATCH_SELECT` | deterministic `EARLY_COMMIT` | Required disposition |
+|---|---|---|---|
+| population closure | declared required set complete or bounded deadline | declared deterministic priority/admissibility closure | versioned and recorded; no wall-clock accident |
+| missing/late candidate | deterministic missing-result fallback | counterfactual/missed evidence only after closure | never retroactively mutates commit |
+| economic choice | deterministic optimization over accepted set | first *eligible by declared priority*, never first worker | fixed comparator and ties |
+| shared resources | revalidate then ordered allocation/Risk/Reservation | revalidate then ordered allocation/Risk/Reservation | same current owner boundaries |
+| expected advantage | fuller comparison | potentially lower state age | hypothesis only; no result claimed |
+| primary risk | fan-in tail and stale set | missed better candidate/fairness | measure both under same workload |
+| promotion evidence | Replay permutations, Shadow, capture/economics, safety tails | Replay permutations, Shadow, capture/economics, opportunity cost | human decision required; winner remains `NONE` |
+
+Maintained temporal diagrams: [`ARCH-MAP-041`](../../deep-specs/architecture/15_ARCHITECTURE_VISUAL_ATLAS.md#arch-map-041)
+and [`ARCH-MAP-042`](../../deep-specs/architecture/15_ARCHITECTURE_VISUAL_ATLAS.md#arch-map-042).

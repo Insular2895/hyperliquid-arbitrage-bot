@@ -10,29 +10,52 @@
 
 ```mermaid
 flowchart TD
-  RX[C3 receive bytes] -->|HARD_DATA_DEPENDENCY| N[C1 decode/normalize]
-  N -->|HARD_DATA_DEPENDENCY| O[C0 order]
-  O -->|HARD_DATA_DEPENDENCY| B[C0 Book/metadata/account reducers]
+  RX[C3 receive bytes] -->|HARD_DATA_DEPENDENCY| CAP[C1 capture immutable bytes and provisional provenance]
+  CAP -->|SAFE_PARALLEL_EVIDENCE| N[C1 decode and normalize to typed outcome or rejection]
+  CAP -->|HARD_DATA_DEPENDENCY| O[C0 assign recorder_seq once under open ARCH-016 pre-assignment policy]
+  N -->|HARD_DATA_DEPENDENCY| JOIN[C0 join normalization outcome to final RAW identity]
+  O -->|HARD_DATA_DEPENDENCY| JOIN
+  JOIN -->|HARD_DATA_DEPENDENCY| B[C0 owner-specific reducer admission: Book Metadata Account Execution or FillLedger; rejection never mutates domain state]
+  B -->|HARD_DATA_DEPENDENCY| ST[C0 applicable canonical transition; actual unique fills drive owned Inventory Reservation Execution and Accounting events]
+  ST -->|HARD_DATA_DEPENDENCY| SAFE[C0 Recovery Reconciliation health and readiness transition where triggered]
   B -->|PRECOMPUTABLE| ROLL[C1 rolling features/health]
   B -->|HARD_DATA_DEPENDENCY| PR[C1 pair_to_routes]
   PR -->|HARD_DATA_DEPENDENCY| BBO[C1 freshness/BBO]
   BBO -->|HARD_DATA_DEPENDENCY| L2[C1 full-L2 NetConvert baseline]
-  BBO -->|SAFE_PARALLEL_EVIDENCE| RW[C2 route/q/model workers]
-  ROLL -->|SAFE_PARALLEL_EVIDENCE| RW
   L2 -->|HARD_DATA_DEPENDENCY| OP[C1 Opportunity/economics]
-  RW -->|HARD_DATA_DEPENDENCY: revalidate| AC[C0 accept/discard proposals]
-  OP -->|HARD_DATA_DEPENDENCY| AC
-  AC -->|HARD_DATA_DEPENDENCY| SZ[C0 deterministic size/allocation selection]
-  SZ -->|HARD_DATA_DEPENDENCY| RK[C0 current final Risk]
+  OP -->|HARD_DATA_DEPENDENCY| PRE[C0 current preliminary hard Risk and eligibility screen]
+  PRE -->|HARD_DATA_DEPENDENCY| REQ[C1 required bounded features and conservative supported baseline]
+  PRE -->|SAFE_PARALLEL_EVIDENCE| RW[C2 optional route q model sizing or portfolio proposals]
+  ROLL -->|PRECOMPUTABLE| REQ
+  ROLL -->|SAFE_PARALLEL_EVIDENCE| RW
+  REQ -->|HARD_DATA_DEPENDENCY| TV[C1 terminal viability and exact bounded candidate curve]
+  RW -->|HARD_DATA_DEPENDENCY| AC[C0 accept or discard by identity version deadline and declared policy]
+  TV -->|HARD_DATA_DEPENDENCY| AC
+  AC -->|HARD_DATA_DEPENDENCY| SZ[C0 deterministic final size/allocation selection]
+  SZ -->|HARD_DATA_DEPENDENCY| RK[C0 full current Risk T1]
   RK -->|HARD_DATA_DEPENDENCY| RS[C0 atomic Reservation]
-  RS -->|HARD_DATA_DEPENDENCY| PL[C0 immutable ExecutionPlan/Intent]
-  PL -->|HARD_DATA_DEPENDENCY| SG[C1 local signing]
+  RS -->|HARD_DATA_DEPENDENCY| PL[C0 immutable ExecutionPlan]
+  PL -->|HARD_DATA_DEPENDENCY| PS[C0 Risk T2 and current pre-send revalidation]
+  PS -->|HARD_DATA_DEPENDENCY| IN[C0 immutable OrderIntent]
+  IN -->|HARD_DATA_DEPENDENCY| SG[C1 local signing]
   SG -->|HARD_DATA_DEPENDENCY| SE[C3 submit effect]
   SE -->|HARD_DATA_DEPENDENCY| EV[C3 observed ACK/update/fill/timeout]
   EV -->|HARD_DATA_DEPENDENCY| O
-  B -->|PRECOMPUTABLE| REC[C1 bounded Recorder enqueue]
+  CAP -->|PRECOMPUTABLE| REC[C1 bounded priority-aware Recorder handoff]
+  JOIN -->|PRECOMPUTABLE| REC
+  B -->|PRECOMPUTABLE| REC
+  ST -->|PRECOMPUTABLE| REC
+  SAFE -->|PRECOMPUTABLE| REC
   REC -->|SAFE_PARALLEL_EVIDENCE| DISK[C4 write/compress/checkpoint/archive]
 ```
+
+`ARCH-016` remains open: this DAG requires immutable capture before normalization and a single final
+`recorder_seq`, but does not invent the numeric pre-assignment arbitration/source-priority policy.
+Normalization may complete concurrently; its valid/rejected outcome must join the same final RAW
+identity before reducer admission. Recorder priority affects preservation, never canonical economic
+ordering. External ACK/status/fill/timeout observations return through the same ordering cursor;
+owner-specific Execution/FillLedger/Inventory/Reservation/Accounting and, when triggered,
+Recovery/Reconciliation/readiness transitions occur before renewed decision eligibility.
 
 ## Leg dependency
 
@@ -49,6 +72,8 @@ Pure Leg 2 preparation—route lookup, rule lookup, template building, predicted
 
 - Independent route or q calculations sharing an immutable version tuple may run concurrently.
 - Optional Participant and F2/F3 Simulator computations may run concurrently with cheap baseline work.
+- Cheap preliminary hard Risk/eligibility precedes any optional model dependency; full exact-q Risk
+  still runs after sizing/allocation and before Reservation.
 - Recorder serialization, compression, checksums, archive and metrics aggregation run after a bounded handoff.
 - None of these regions bypasses ordered proposal acceptance, current Risk or Reservation.
 

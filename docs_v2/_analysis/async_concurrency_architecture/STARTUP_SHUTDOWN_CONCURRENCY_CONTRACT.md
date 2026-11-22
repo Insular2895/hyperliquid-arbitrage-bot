@@ -33,3 +33,17 @@ No adapter or worker callback can independently publish READY. Starting tasks co
 8. Release fenced ownership last. Deadline expiry escalates; it never produces false clean shutdown.
 
 Restart after crash, shutdown during execution or `UNKNOWN` always returns through reconciliation. Persisted READY, worker memory or queue contents are not trusted.
+
+## Temporal acceptance matrix
+
+| Transition | Ordered prerequisite | Concurrent work allowed | Forbidden shortcut | Required test |
+|---|---|---|---|---|
+| BOOT → INITIALIZING | verified local build/config/schema/formula identities | independent local artifact checks | remote service defines canonical state | missing/incompatible artifact |
+| INITIALIZING → SYNCING | owners/queues/pools/Recorder started with bounded policies | socket connect and optional preload where dependencies permit | callback publishes READY | startup permutation |
+| SYNCING → RECONCILING | usable feeds/rules/clock plus external account observations | orders/fills/balances queries may overlap only with preserved as-of evidence | balances alone prove consistency | delayed/reordered query results |
+| RECONCILING → READY | ordered proof, current Risk/capability/readiness intersection | optional C4/C5 work remains non-authoritative | persisted READY or checkpoint claims truth | restart with UNKNOWN/partial journal |
+| READY → DEGRADED/NON-READY | ordered health/gap/ambiguity event | safety/account/fill work continues | worker/background task restores readiness | disconnect/gap/Recorder P0 threat |
+| READY → DRAINING | one ordered stop-new-risk decision | cancel/Recovery/reconciliation/P0 drain | new opportunity or new submit after fence | shutdown during active partial/UNKNOWN |
+| DRAINING → STOPPED | explicit unresolved-state record, bounded safety/evidence drain and ownership fence | background close only within bound | deadline implies clean/durable state | drain timeout/crash at each close stage |
+
+Maintained walkthrough: [`ARCH-MAP-050`](../../deep-specs/architecture/15_ARCHITECTURE_VISUAL_ATLAS.md#arch-map-050).

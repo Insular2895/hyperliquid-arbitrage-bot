@@ -24,7 +24,9 @@ one OCI client container
     ├── ordered ingress → C0 coordinator
     │   ├── canonical reducers
     │   ├── C1 pair_to_routes / BBO / FastL1 / full-L2 baseline
-    │   ├── current Risk → Reservation → immutable plan
+    │   ├── C0 preliminary hard Risk/eligibility before optional model work
+    │   ├── terminal viability / sizing / optional allocation proposals
+    │   ├── C0 full current Risk T1 → Reservation → immutable plan → T2
     │   └── ordered acceptance/rejection of C2 proposals
     ├── bounded C2 snapshot compute pool
     ├── C3 order/cancel/query effect executor

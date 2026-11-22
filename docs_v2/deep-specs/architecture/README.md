@@ -20,6 +20,8 @@ These documents decompose [00 — Master Architecture](../../00_MASTER_ARCHITECT
 | [12](12_CURRENT_V1_FUTURE_BOUNDARIES_AND_EVOLUTION.md) | Current, progressive and Future capabilities |
 | [13](13_HOT_PATH_PERFORMANCE_AND_WORK_ELIMINATION.md) | CORR-02 work elimination, memory, concurrency and optimization gates |
 | [14](14_ASYNC_CONCURRENCY_AND_ORDERED_COMMIT.md) | C0–C5 classes, bounded workers/effects, stale results and ordered commit |
-| [15](15_ARCHITECTURE_VISUAL_ATLAS.md) | Maintained Mermaid atlas for cross-domain flows and operational walkthroughs |
+| [15](15_ARCHITECTURE_VISUAL_ATLAS.md) | Maintained 60-map Mermaid atlas for cross-domain flows and operational walkthroughs |
+| [16](16_DEEP_MAP_NAVIGATION_AND_TRACEABILITY.md) | Five-family L0–L3 navigation, 42-component, 46-operation, 29-ARCH and 111-scenario traceability |
+| [17](17_ARCHITECTURE_MAP_METADATA_REGISTRY.md) | Normalized mandatory Prompt 4 metadata for legacy maps `ARCH-MAP-001..050` |
 
 Authority order: owning domain master/deep spec → Formula/Risk/Data/Execution closures → this cross-domain synthesis. The completed [PASS 14 audit](../../_analysis/pass14_cross_domain_consistency/PASS14_FINAL_REPORT.md) records cross-domain resolutions and bounded residual dependencies.

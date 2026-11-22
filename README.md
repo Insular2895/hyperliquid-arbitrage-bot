@@ -10,6 +10,17 @@ Documentation canonique candidate d'un moteur spot de routing/arbitrage Hyperliq
 | Human approval | `PENDING` |
 | Implementation | `NOT AUTHORIZED` |
 
+## Préparation Codex
+
+Les vues ci-dessous préparent les futures sessions de développement sans autoriser de phase :
+
+- [Règles des agents](AGENTS.md)
+- [Plan des 26 phases](CODEX_IMPLEMENTATION_PLAN.md)
+- [Matrice phases / contrats / ARCH / scénarios](PHASE_CONTRACT_TEST_MATRIX.md)
+- [Workflow contrat → tests → preuves](CODEX_WORKFLOW.md)
+- [Préparation de la Phase 1](PHASE1_READINESS.md)
+- [Rapport de readiness documentaire](CODEX_READINESS_REPORT.md)
+
 Le dépôt décrit l'architecture, les contrats, les invariants, les formules, le
 risque, l'exécution, le Replay, le déploiement et la validation. La reconstruction
 PASS00–PASS16, les corrections CORR-01→CORR-06, l'extension documentaire de

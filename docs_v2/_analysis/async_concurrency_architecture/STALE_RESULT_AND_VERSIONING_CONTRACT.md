@@ -48,6 +48,29 @@ No stale worker `ALLOW`, forecast, size, route or Recovery proposal can authoriz
 - A late result is safely discardable and cannot resurrect a closed generation.
 - Completion order is recorded for scheduler analysis but is not economic priority.
 
+## Worker lifecycle and stale-result matrix
+
+The lifecycle is `CREATED → QUEUED → STARTED → {COMPLETED | PANICKED | CANCELED}` followed by one
+ordered C0 disposition. A worker terminal state is not a canonical commit. Missing/no-return work is
+closed by the declared bounded deadline rather than by inventing a worker completion.
+
+| Case | Dispatch evidence | Completion evidence | C0 acceptance rule | Required disposition / fallback | Trace |
+|---|---|---|---|---|---|
+| current completion | exact identity, generation, versions, deadline | matching supported result before closure | revalidate every material version and policy eligibility | `committed` or ordinary typed rejection | `FOP-A06`, `FUNC-025/031`, `TEMP-004` |
+| stale state version | original immutable versions | result matches job but current state differs | never commit unless the operation has an explicit exact bounded revalidation contract | `discarded_stale`; recompute/fallback/reject | `CT-002`, `TEMP-005` |
+| superseded generation | generation N | N completes after N+1 supersedes it | closed generation cannot resurrect | `discarded_superseded`; release bounded metadata | `TEMP-006` |
+| cooperative cancel acknowledged | cancel reason and generation | worker reports canceled | no economic inference from cancellation | `canceled`; use declared fallback | `TEMP-006` |
+| cancel ignored / late completion | cancel was requested | result still arrives | normal identity/version/deadline checks still apply; cancellation is not safety | `discarded_late` or valid policy disposition | `CT-015`, `TEMP-006` |
+| deadline expires | deadline/closure event | result absent or later | close by declared policy independent of future completion | inline/simple fallback, capability reduction or typed reject | `CT-003`, `TEMP-009` |
+| duplicate result | job/result identity already terminal | same or conflicting output hash | never apply twice; conflicting duplicate is a fault | `discarded_duplicate`, alert on hash mismatch | `TEMP-007` |
+| unknown/orphan result | no active bounded job identity | arbitrary completion | cannot establish input lineage or permission | `discarded_unknown`; health evidence | `TEMP-027` |
+| worker panic | job identity plus panic/join evidence | no valid result | owner state unchanged | scoped fallback/restart/reject; record panic | `CT-011`, `TEMP-008` |
+| missing result-queue handoff | job completed but bounded return fails | explicit enqueue failure | result is unavailable to C0 and cannot be presumed | bounded retry if contract permits, else discard/fallback | `TEMP-028` |
+| policy cycle already closed | valid result after `BATCH_SELECT`/`EARLY_COMMIT` closure | matching result | cannot alter committed economic decision | record counterfactual/missed evidence only | `TEMP-029` |
+
+The table preserves `BATCH_SELECT` versus deterministic `EARLY_COMMIT` as an open policy choice.
+Neither worker start nor completion time supplies deterministic economic priority.
+
 ## Memory retention
 
 Active-job metadata and result caches are bounded. Terminal entries are removed by a deterministic lifecycle after required disposition evidence is handed to Recorder. No orphan result may retain an immutable Book/model snapshot indefinitely. Cache eviction changes performance only; required decision/outcome evidence follows Recorder retention.

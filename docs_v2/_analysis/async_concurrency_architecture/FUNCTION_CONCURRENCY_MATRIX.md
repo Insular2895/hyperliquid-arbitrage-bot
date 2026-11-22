@@ -6,7 +6,12 @@
 
 - `R/W` names canonical state read/written; `snapshot` is immutable and `proposal` owns no canonical truth.
 - `bounded` means configured and calibrated, never infinite. `now` means current at C0 acceptance/send.
-- The class is the function’s primary execution class. An external response is a separate receive/apply row.
+- The class is the function’s primary execution class. A documented operation may cross classes
+  (`C1→C4`, `C2→C0`, `C0→C3`) when the handoff and canonical owner are explicit. An external
+  response is a separate receive/apply row.
+- Rows name documentary responsibilities, not verified or invented Rust symbols. `FOP-F01` has a
+  cheap C0 preliminary hard-gate stage before optional model work and the full T1 assessment after
+  sizing/allocation. The matrix row represents full T1; the DAG/atlas show both visits explicitly.
 - `NO` in “May block coordinator” excludes short bounded inline compute and atomic local commit; it forbids network/disk/unbounded waits.
 
 | Function | Domain | Input | Output | Canonical state read/written | Latency sensitivity | Hard dependency | Concurrency safety | Class | Stale policy | Required versions | Deadline | Cancellation | Fallback | Queue | Backpressure | May block coordinator | Determinism | Replay behavior | Reference recommendation | Final audited recommendation | Reason | Evidence required for future change |
@@ -17,30 +22,30 @@
 | frame decode | Adapter | bytes | parsed frame | none | critical | received bytes | reentrant/pure | C1 | n/a | adapter/schema | bounded compute | n/a | reject/preserve RAW | inline | fail typed | bounded compute | exact | same parser | inline | inline | cheap/local | profile + parser parity |
 | normalization | Adapter/Data | parsed frame | NormalizedEvent | none | critical | valid parse/rules | pure | C1 | n/a | schema/source | bounded compute | n/a | reject/alert | inline | fail typed | bounded compute | exact | same normalizer | inline | inline | canonical semantics | property/Replay parity |
 | Recorder envelope/enqueue | Recorder | observation/event ref | enqueue result | R event only | critical | capture priority | safe bounded handoff | C1 | n/a | schema/priority | bounded enqueue | no | health degradation | Recorder queue | priority policy | NO | seq/order explicit | recorded | minimal inline | minimal inline | no disk in path | pressure/overhead |
-| canonical ordering | Data/Core | normalized inputs | ordered event | W ordering cursor | critical | receive key | single authority | C0 | late handled by contract | ordering/schema | no indefinite wait | n/a | invalidate/reconcile | ordered ingress | fail closed | bounded only | total order | identical order | one coordinator | one coordinator | DecisionTrace | schedule permutation tests |
+| canonical ordering | Data/Core | captured observation + joined normalization outcome | final RAW identity/`recorder_seq` + admissible ordered event or rejection | W ordering cursor only | critical | provisional capture; open ARCH-016 pre-assignment policy | single authority; normalizer completion cannot assign economic priority | C0 | late/invalid outcome handled by contract | capture/RAW/ordering/schema | no indefinite wait | n/a | invalidate/reconcile | ordered ingress | fail closed | bounded only | one assigned order; no timestamp rewrite | identical assigned order | one coordinator | one coordinator; ARCH-016 remains OPEN | DecisionTrace and RAW identity | schedule permutation + normalization-race tests |
 | Book reducer | Book | ordered market event | BookState/version | W Book | critical | canonical order | single writer | C0 | gaps invalidate | book/metadata | inline bounded | n/a | invalid/resync | none | n/a | bounded compute | exact | same reducer | inline ordered | inline ordered | state authority | reducer/property/replay |
 | Metadata reducer | Metadata | ordered metadata event | MetadataState | W metadata/rules | critical | canonical order | single writer | C0 | version check | schema/source | inline bounded | n/a | last valid/NON-READY | none | n/a | bounded compute | exact | same reducer | inline ordered | inline ordered | rule authority | compatibility tests |
 | Fee/precision reducer | Formula boundary | rule event | Fee/Precision state | W fee/precision | critical | metadata event | single writer | C0 | unknown disables | fee/precision | inline bounded | n/a | scope off | none | n/a | bounded compute | exact | same reducer | inline ordered | inline ordered | trading rules | goldens |
 | Account reducer | Account | ordered account event | AccountState | W Account | highest | canonical order | single writer | C0 | ambiguity reconcile | account/schema | inline bounded | n/a | no new risk | none | n/a | bounded compute | exact | same reducer | inline ordered | inline ordered | account truth | failure/replay |
-| Fill dedupe/application | Fill/Inventory | FillEvent | unique fill ledger | W Fill/Inventory inputs | highest | account order | single writer/idempotent | C0 | late fill still applies | fill/account/order | inline bounded | n/a | reconcile | none | n/a | bounded compute | exact by FillId | same reducer | inline ordered | inline ordered | actual truth | duplicate/late-fill suite |
+| Fill dedupe/application | Account/Fill | FillEvent | unique FillLedger fact + owner-specific commands/events | W FillLedger only | highest | account order | single writer/idempotent | C0 | late fill still applies | fill/account/order | inline bounded | n/a | reconcile | none | n/a | bounded compute | exact by FillId | same reducer | inline ordered | inline ordered; Inventory/Reservation/Execution/Accounting remain separate owners | actual truth | duplicate/late-fill and owner-isolation suite |
 | Inventory reducer | Inventory | unique fill/balance | InventoryState | W Inventory | highest | actual fill | single writer | C0 | planned/predicted forbidden | inventory/account | inline bounded | n/a | contain/reconcile | none | n/a | bounded compute | exact | same reducer | inline ordered | inline ordered | exposure truth | invariants/HJ |
 | Reservation reducer | Capital | reserve/release event | ReservationState | W Reservation | highest | current resources | atomic single writer | C0 | stale request rejects | account/inventory/risk | inline bounded | n/a | reject/resize | none | n/a | bounded compute | deterministic ties | same reducer | ordered atomic | ordered atomic | no oversubscription | race/property tests |
 | Execution reducer | Execution | intent/order/fill/timer | ESM state | W Execution | highest | ordered evidence | single writer | C0 | no terminal regression | order/plan/clock | inline bounded | n/a | UNKNOWN/Recovery | none | n/a | bounded compute | exact | same ESM | ordered | ordered | actual state | transition/HJ suite |
 | Recovery reducer | Recovery | exposure/effect events | RecoveryState | W Recovery | highest | actual exposure | single writer | C0 | current revalidate | inventory/order/risk | inline bounded | n/a | contain/escalate | none | n/a | bounded compute | exact | same machine | ordered | ordered | risk reduction | failure/property tests |
 | Reconciliation reducer | Reconciliation | query observations | reconciliation state | W Reconcile/related commits | highest | orders→fills→balances | single writer | C0 | unresolved stays unresolved | account/order/query | inline bounded | n/a | NON-READY | none | n/a | bounded compute | exact | same evidence | ordered | ordered | truth restoration | restart/UNKNOWN fixtures |
 | Accounting reducer | Accounting | reconciled unique events | ledger/PnL | W Accounting | high | unique fills/fees | single writer | C0 | no inferred actual | accounting/formula | inline bounded | n/a | incomplete status | none | n/a | bounded compute | exact-once | same ledger | ordered | ordered | realized truth | reconciliation goldens |
-| Graph topology build | Graph | metadata snapshot | Graph proposal | R snapshots; W none | medium | coherent metadata | pure candidate | C2 | discard generation mismatch | metadata/config | bounded | cooperative | keep current graph | compute pool | supersede | NO | canonical sort | same artifact/input | background/worker | bounded worker proposal | can be larger | topology parity |
-| Graph topology commit | Graph | validated graph proposal | GraphState | W Graph | high | proposal versions | single writer | C0 | reject stale | metadata/graph/config | inline bounded | n/a | current graph/NON-READY | result queue | reject stale | bounded compute | deterministic IDs | same commit | ordered publish | ordered publish | version authority | generation/replay |
+| Graph topology build | Graph | coherent metadata snapshot | complete Graph + RouteDefinitions + forward/reverse-index generation proposal | R snapshots; W none | medium | coherent metadata | pure candidate | C2 | discard generation mismatch | metadata/config | bounded | cooperative | keep current generation | compute pool | supersede | NO | canonical sort | same artifact/input | background/worker | bounded worker proposal | can be larger | topology/route/index parity |
+| Graph topology commit | Graph | validated complete generation proposal | atomic Graph/Route/index generation | W Graph/Route/index generation | high | proposal versions and internal forward/reverse consistency | single writer | C0 | reject stale/incomplete | metadata/graph/route/index/config | inline bounded | n/a | current generation/NON-READY | result queue | reject stale | bounded compute | deterministic IDs | same commit | ordered publish | ordered atomic publish | version authority | generation/replay/read-swap isolation |
 | `pair_to_routes` lookup | Graph/Routes | pair + graph snapshot | affected routes | R Graph | critical | current graph | pure/read-only | C1 | current snapshot only | graph/index | bounded compute | n/a | typed no routes | inline | n/a | bounded compute | canonical order | same lookup | inline | inline | cheap/local | fanout profile/parity |
 | BBO/freshness gate | Market/Formula | book/rules/q | disposition | R Book/rules | critical | valid current state | pure | C1 | no stale accept | book/fee/meta/formula | bounded compute | n/a | full L2/reject invalid | inline | n/a | bounded compute | exact | same gate | inline | inline | cheap safe screen | no-false-negative proof |
 | FastL1 NetConvert | Formula | eligible L1 snapshot/q | exact conversion | R snapshot | critical | C3 eligibility | pure | C1 | reject stale at use | book/fee/meta/formula | bounded compute | n/a | full L2 | inline | n/a | bounded compute | exact equality | same | inline | inline | specialization only | FastL1/full parity |
 | full-L2 NetConvert | Formula | L2 snapshot/q | exact conversion | R snapshot | critical | ordered levels/rules | pure | C1 | current inline; workers revalidate | book/fee/meta/formula | bounded compute | n/a | reject insufficient depth | inline baseline | n/a | bounded compute | QF-016 exact | same | inline initially | inline oracle; C2 challenger | bounded baseline | profile + exact parity |
 | route economics | Formula/Opportunity | leg conversions | RouteEconomics | R snapshots | critical | exact legs | pure | C1 | input tuple check | route/book/fee/formula | bounded | n/a | reject | inline | n/a | bounded compute | exact | same | inline | inline | semantic authority | goldens/profile |
 | Opportunity construction | Opportunity | economics/context | immutable Opportunity/reject | R snapshots | critical | exact result | pure | C1 | bind versions | all consumed | bounded | n/a | typed reject | inline | n/a | bounded compute | stable IDs/order | same | inline | inline | cheap bounded | trace parity |
-| incremental spread/mid/depth | Features | Book commit | rolling state | W FeatureState via owner | critical | BookVersion | ordered incremental | C1 | current version | book/feature/formula | bounded | n/a | missing/invalid | inline | n/a | bounded compute | exact update | same reducer | incremental | incremental | avoids scans | property/Replay |
-| OFI/MLOFI update | Features | ordered book/trade | rolling features | W FeatureState via owner | high | event order | ordered incremental | C1 | versioned | book/feature/window | bounded | n/a | unavailable | inline | n/a | bounded compute | exact window | same | incremental | incremental | no history scan | parity/profile |
+| incremental spread/mid/depth | Features | Book commit | rolling state | W FeatureState by its ordered owner | critical | BookVersion | ordered incremental | C0 | current version | book/feature/formula | bounded | n/a | missing/invalid | inline | n/a | bounded compute | exact update | same reducer | incremental ordered commit | incremental ordered commit | avoids scans without creating a C1 writer | property/Replay |
+| OFI/MLOFI update | Features | ordered book/trade | rolling features | W FeatureState by its ordered owner | high | event order | ordered incremental | C0 | versioned | book/feature/window | bounded | n/a | unavailable | inline | n/a | bounded compute | exact window | same | incremental ordered commit | incremental ordered commit | no history scan; C0 owns state | parity/profile |
 | microprice/imbalance | Features | current depths | feature values | R Feature/Book | high | coherent snapshot | pure | C1 | stale invalid | book/feature/formula | bounded | n/a | unavailable | inline | n/a | bounded compute | exact | same | incremental/inline | incremental/inline | cheap | feature goldens |
-| volatility/jump update | Features | ordered returns/timer | rolling values | W FeatureState via owner | high | event time/order | incremental | C1 | explicit missingness | feature/window/clock | bounded | n/a | conservative missing | inline | n/a | bounded compute | deterministic | same | incremental | incremental | avoids history scan | window parity |
+| volatility/jump update | Features | ordered returns/timer | rolling values | W FeatureState by its ordered owner | high | event time/order | ordered incremental | C0 | explicit missingness | feature/window/clock | bounded | n/a | conservative missing | inline | n/a | bounded compute | deterministic | same | incremental ordered commit | incremental ordered commit | avoids history scan without a C1 writer | window parity |
 | regime inference simple | Features | rolling snapshot | regime snapshot | R snapshots | medium | feature availability | pure | C1 | freshness/support | feature/model/config | bounded | n/a | UNKNOWN | inline/cache | n/a | bounded compute | artifact-pinned | same artifact | valid cached/simple | valid cached/simple | optional | calibration/OOD |
 | advanced feature snapshot | Features | immutable state | proposal | R snapshots | medium | coherent versions | pure | C2 | discard stale | book/feature/model/config | bounded | cooperative | simpler features | compute pool | supersede | NO | deterministic kernel | schedule-independent | worker candidate | worker candidate | potentially expensive | profile/parity |
 | Participant inference | Participants | feature snapshot | ModelForecast | R snapshots | medium/high | model/support | pure local | C2 | discard/fallback stale/OOD | feature/model/config/asof | bounded | cooperative | empirical/simple/disabled | compute pool | supersede | NO | artifact-pinned | recorded/recomputed | snapshot worker | bounded optional worker | intelligence optional | latency/calibration/economics |
@@ -56,8 +61,8 @@
 | final q selection | Sizing | accepted q results | chosen q/reject | R current; W decision record | critical | declared complete set/policy | single ordered decision | C0 | revalidate versions | all q inputs/risk/config | inline bounded | n/a | smaller/zero | result handoff | n/a | bounded compute | fixed comparator/ties | same | ordered | ordered | completion order excluded | permutation tests |
 | sizing curve generation | Sizing | snapshots/q domain | curve proposal | R snapshots | medium | validated domain | pure | C2 | discard stale/OOD | state/model/qvalidated | bounded | cooperative | simple grid | compute pool | supersede | NO | deterministic | same sorted curve | optional worker | bounded candidate | may be expensive | support/parity/profile |
 | portfolio optimization proposal | Portfolio | candidate curves/capacity snapshot | allocation proposal | R snapshots | medium | candidate set | pure | C2 | stale cannot reserve | inventory/reservation/book/config | bounded | cooperative | deterministic greedy/conservative | compute pool | supersede | NO | fixed ordering/ties | schedule-independent | optional worker | worker proposal only | shared optimization | parity/economic lift |
-| portfolio allocation commit | Portfolio/Capital | accepted candidates/proposal | allocation decisions | W decision/capacity claims | critical | current shared capacity | single ordered | C0 | revalidate/recompute | inventory/reservation/book/risk | inline bounded | n/a | conservative/reject | none | n/a | bounded compute | fixed priority/ties | same | ordered | ordered | no over-allocation | race/replay/economics |
-| Risk T1 assessment | Risk | candidate + current snapshot | RiskDecision | W Risk decision/state | critical | current gates | single owner | C0 | stale ALLOW invalid | risk/account/inventory/infra | inline bounded | n/a | DENY/shrink | none | n/a | bounded compute | exact priority | same | inline/current | inline/current | permission authority | risk fixtures |
+| portfolio allocation commit | Portfolio/Capital | accepted candidates/proposal | allocation decisions/proposals to Reservation owner | W allocation decision only; no capacity claim | critical | current shared capacity | single ordered | C0 | revalidate/recompute | inventory/reservation/book/risk | inline bounded | n/a | conservative/reject | none | n/a | bounded compute | fixed priority/ties | same | ordered | ordered; Reservation commits claims separately | no over-allocation/owner collision | race/replay/economics |
+| Risk T1 assessment | Risk | sized/allocated candidate + current full snapshot | full pre-reservation RiskDecision | W Risk decision/state | critical | exact q and current gates | single owner | C0 | stale ALLOW invalid | risk/account/inventory/reservation/book/model/infra | inline bounded | n/a | DENY/shrink | none | n/a | bounded compute | exact priority | same | inline/current after sizing | inline/current after sizing | full permission authority distinct from preliminary screen | risk fixtures + preliminary/full staging tests |
 | final Risk T2 pre-send | Risk | plan + current state | ALLOW/DENY | W Risk decision/state | highest | now versions | single owner | C0 | stale ALLOW never authorizes | all material versions | immediate bounded | n/a | DENY/replan | none | n/a | bounded compute | exact | same | inline/current | inline/current | final safety gate | stale-worker/transition tests |
 | Risk later-leg revalidation | Risk | actual fill/current state | decision | W Risk decision/state | highest | actual prior fill | single owner | C0 | predicted fill forbidden | fill/inventory/book/risk | immediate bounded | n/a | cancel/recover | none | n/a | bounded compute | exact | same | ordered | ordered | exposure changed | HJ/property tests |
 | atomic reserve/release | Reservation | allowed plan/current budgets | event | W Reservation | highest | current resources | single writer | C0 | stale reject | account/inventory/risk/plan | inline | n/a | reject/contain | none | n/a | bounded compute | exact | same | ordered | ordered | no race | concurrency tests |
@@ -111,6 +116,137 @@
 | parameter search | Research | frozen domain/data | experiment records | none Live | offline | predeclared search | isolated | C5 | all trials retained | dataset/search/seed | campaign bound | yes | inconclusive | offline scheduler | quotas | NO | deterministic manifest | Replay/OOS | offline | offline/deferred | overfit control | multiplicity/stability |
 | VPS/infra comparative analysis | Research/Infra | paired datasets/profiles | benchmark/report | none Live | offline | alignment/clock validity | isolated | C5 | stale profile cannot promote | dataset/infra/run | campaign bound | yes | inconclusive | offline scheduler | quotas | NO | coherent resampling | counterfactual labeled | offline | offline | no Live interference | paired/capture/economics |
 
+## Prompt 3 row-by-row temporal disposition
+
+This index is part of the matrix authority; it does not create a competing function inventory.
+`DOC_CONFIRMED` means the documented temporal treatment is consistent with the owning contract,
+not that Rust exists or tests pass. `DOC_CORRECTED` identifies a correction made in this pass.
+`TEST_REQUIRED` means implementation and runtime evidence remain absent. `CALIBRATED_OPEN` preserves
+an explicit performance-policy choice without selecting a value or winner.
+
+The middle cell is also the per-row source-authority key. Its first `FOP-*` identifies the primary
+domain authority; additional `FOP-*`/`FUNC-*` identifiers identify required cross-domain contracts.
+This makes every disposition row source-addressable without duplicating the 99-row matrix or
+pretending that the Prompt 3 report is a domain master.
+
+| Source key | Owning active authority |
+|---|---|
+| `FOP-A*` | `11_DATA_CONTRACTS.md`, `12_RECORDER_AND_REPLAY.md`, and the active ordering/Replay contracts |
+| `FOP-B01..B08` | Metadata/Book/Graph/Route masters and PASS 13 ownership/publication contracts |
+| `FOP-B09/B10` | Infrastructure/Atlas active masters and their PASS 13 contracts |
+| `FOP-C*` | Formula Book, Market Microstructure, Feature contracts and exact-parity requirements |
+| `FOP-D*` | Participants and Simulator masters; point-in-time/model-artifact contracts |
+| `FOP-E*` | Inventory/Capital/Reachability/Sizing authorities |
+| `FOP-F*` | Risk Constitution and Execution/Recovery/Reconciliation authorities |
+| `FOP-G*` | Accounting, Validation, Operations/Deployment and reporting authorities |
+
+| Matrix function | Prompt 2 operation / functional trace and source key | Prompt 3 disposition |
+|---|---|---|
+| market WS receive | `FOP-A01`; `FUNC-001/004/028` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| account WS receive | `FOP-A02`; `FUNC-014..020/027` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| metadata receive/refresh | `FOP-A03`; `FUNC-001/005/029` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| frame decode | `FOP-A01`, `FOP-A04`; `FUNC-001/025` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| normalization | `FOP-A04`; `FUNC-001/025` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Recorder envelope/enqueue | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| canonical ordering | `FOP-A06`; `FUNC-002/025/031` | `DOC_CORRECTED` — capture/outcome join explicit; `ARCH-016` and tests remain open |
+| Book reducer | `FOP-B01`; `FUNC-001/004/008` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Metadata reducer | `FOP-B02`; `FUNC-003/005/029` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Fee/precision reducer | `FOP-B03`, `FOP-B04`; `FUNC-003/006/009/020/029` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Account reducer | `FOP-A02`; `FUNC-014..020/027` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Fill dedupe/application | `FOP-A02`, `FOP-F03`, `FOP-E01`, `FOP-G01`; `FUNC-015/017/020/027` | `DOC_CORRECTED` — FillLedger only; downstream owners stay separate; tests required |
+| Inventory reducer | `FOP-E01`; `FUNC-002/017/019/020/027` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Reservation reducer | `FOP-F02`; `FUNC-012/015/017` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Execution reducer | `FOP-F03`; `FUNC-003/014..018/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Recovery reducer | `FOP-F05`; `FUNC-017/018` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Reconciliation reducer | `FOP-F06`; `FUNC-015/019/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Accounting reducer | `FOP-G01`; `FUNC-020/027` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Graph topology build | `FOP-B05`, `FOP-B06`, `FOP-B07`; `FUNC-005..009/031` | `DOC_CORRECTED` — complete generation proposal; tests required |
+| Graph topology commit | `FOP-B05`, `FOP-B06`, `FOP-B07`; `FUNC-005/029/031` | `DOC_CORRECTED` — atomic Graph/Route/index publication; tests required |
+| `pair_to_routes` lookup | `FOP-B07`; `FUNC-005/031` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| BBO/freshness gate | `FOP-C05`, `FOP-B08`; `FUNC-004/006/007/008/023/024` | `DOC_CONFIRMED; TEST_REQUIRED` — Watcher output remains proposal/evidence only |
+| FastL1 NetConvert | `FOP-C05`; `FUNC-006/007/008` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| full-L2 NetConvert | `FOP-C02`; `FUNC-006/008/009` | `DOC_CONFIRMED; TEST_REQUIRED; C2 challenger CALIBRATED_OPEN` |
+| route economics | `FOP-C01`, `FOP-C03`; `FUNC-005..009/013` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Opportunity construction | `FOP-C03`; `FUNC-005..009/013` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| incremental spread/mid/depth | `FOP-C04`; `FUNC-003/010/031` | `DOC_CORRECTED` — canonical mutation is ordered C0; tests required |
+| OFI/MLOFI update | `FOP-C04`; `FUNC-003/010/031` | `DOC_CORRECTED` — canonical mutation is ordered C0; tests required |
+| microprice/imbalance | `FOP-C04`; `FUNC-003/010/031` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| volatility/jump update | `FOP-C04`; `FUNC-003/010/031` | `DOC_CORRECTED` — canonical mutation is ordered C0; tests required |
+| regime inference simple | `FOP-C04`, `FOP-D01`; `FUNC-010/030/031` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| advanced feature snapshot | `FOP-C04`; `FUNC-003/010/031` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| Participant inference | `FOP-D01`, `FOP-D02`; `FUNC-010/024/030/031` | `DOC_CONFIRMED; TEST_REQUIRED; optional C2; maker/cross-market scopes remain capability-gated` |
+| survival baseline | `FOP-D01`; `FUNC-010/030/031` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Simulator F0 | `FOP-D03`; `FUNC-006/010/013/030` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Simulator F1 | `FOP-D03`; `FUNC-006/010/013/030` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Simulator F2 | `FOP-D03`; `FUNC-006/010/013/030` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| Simulator F3 | `FOP-D03`; `FUNC-006/010/013/030` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| Simulator F4/Monte Carlo | `FOP-D03`, `FOP-D04`; `FUNC-010/023/030` | `DOC_CONFIRMED; C5_ONLY; TEST_REQUIRED` |
+| terminal viability | `FOP-E02`, `FOP-E03`; `FUNC-003/011/013/030` | `DOC_CONFIRMED; TEST_REQUIRED` — reachability remains proposal-only and precedes terminal validation |
+| small q-grid evaluation | `FOP-E04`; `FUNC-011/012/030/031` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| parallel q-grid job | `FOP-E04`; `FUNC-011/012/030/031` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| final q selection | `FOP-E04`; `FUNC-011/012/030/031` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| sizing curve generation | `FOP-E04`; `FUNC-011/012/030/031` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| portfolio optimization proposal | `FOP-E05`, `FOP-E06`; `FUNC-012/020/024/030` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` — Bridge/MOVE-STAY is deferred and grants no permission |
+| portfolio allocation commit | `FOP-E05`; `FUNC-012/024` | `DOC_CORRECTED` — allocation cannot write Reservation claims; tests required |
+| Risk T1 assessment | `FOP-F01`; `FUNC-003/013/030` | `DOC_CORRECTED` — full exact-q pre-reservation stage distinguished; tests required |
+| final Risk T2 pre-send | `FOP-F01`; `FUNC-003/013/030` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Risk later-leg revalidation | `FOP-F01`, `FOP-F03`; `FUNC-013..018` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| atomic reserve/release | `FOP-F02`; `FUNC-012/015/017` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| ExecutionPlan creation | `FOP-F03`; `FUNC-003/014..018/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| OrderIntent creation | `FOP-F03`; `FUNC-003/014..018/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| local signing | `FOP-F03`, `FOP-F04`; `FUNC-014/026` | `DOC_CONFIRMED; TEST_REQUIRED; alternative CALIBRATED_OPEN` |
+| SubmitOrder effect | `FOP-F04`; `FUNC-014..016/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| CancelOrder effect | `FOP-F04`; `FUNC-014..016/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| QueryOrder/status effect | `FOP-F04`, `FOP-F06`; `FUNC-015/019/026/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| FetchOpenOrders | `FOP-F06`; `FUNC-015/019/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| FetchFills | `FOP-F06`; `FUNC-015/019/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| FetchBalances | `FOP-F06`; `FUNC-015/019/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| ACK/order update receive | `FOP-A02`, `FOP-F04`; `FUNC-014..016/027` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| ACK/order update apply | `FOP-F03`; `FUNC-014..018/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| fill receive | `FOP-A02`; `FUNC-015/017/027` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| cancel confirmation apply | `FOP-F03`; `FUNC-015/016/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Recovery plan search | `FOP-F05`; `FUNC-017/018` | `DOC_CONFIRMED; TEST_REQUIRED; C2 candidate CALIBRATED_OPEN` |
+| Recovery plan commit | `FOP-F05`; `FUNC-017/018` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| reconciliation orchestration | `FOP-F06`; `FUNC-015/019/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| metric counter update | `FOP-G03`, `FOP-G04`; `FUNC-021/023/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| trace IDs/timestamps | `FOP-A05`, `FOP-G03`; `FUNC-021/025/026` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| log formatting | `FOP-G03`; `FUNC-021/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| metric aggregation | `FOP-G03`, `FOP-G04`; `FUNC-021/023/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| metric/trace export | `FOP-G03`; `FUNC-021/023/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Recorder journal write | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; ARCH-019 OPEN` |
+| protected RAW window chunk write | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; ARCH-019 OPEN` |
+| general RAW chunk write | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; ARCH-019 OPEN` |
+| derived diagnostic write | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| serialization/batching | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| compression | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; CALIBRATED_OPEN` |
+| checksum/chunk finalize | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; ARCH-019 OPEN` |
+| checkpoint snapshot capture | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| checkpoint serialize/write | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED; ARCH-019 OPEN` |
+| archive upload/verify | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| retention cleanup | `FOP-A07`; `FUNC-021/028` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| model artifact load | `FOP-D04`; `FUNC-010/023/030` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| model validation | `FOP-D04`, `FOP-G02`; `FUNC-010/023/024/030` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| model promotion handoff | `FOP-D04`, `FOP-G02`; `FUNC-010/023/024/030` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Atlas aggregation | `FOP-B10`; `FUNC-003/010/024` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Atlas publish | `FOP-B10`; `FUNC-003/010/024` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| infrastructure monitoring | `FOP-B09`, `FOP-G04`; `FUNC-010/013/021/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| health evaluation/commit | `FOP-G04`; `FUNC-013/021/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| license refresh/check | `FOP-G06`; `FUNC-023/026/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| release/update check | `FOP-G05`, `FOP-G07`; `FUNC-022/023/025/026/031/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| local admin request | `FOP-G03`, `FOP-G05`; `FUNC-023/026/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| report generation | `FOP-G03`, `FOP-G07`; `FUNC-021/022/023/025/031/032` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Replay run | `FOP-A08`; `FUNC-022/025` | `DOC_CONFIRMED; TEST_REQUIRED` |
+| Monte Carlo campaign | `FOP-D03`, `FOP-D04`; `FUNC-010/023/030` | `DOC_CONFIRMED; C5_ONLY; TEST_REQUIRED` |
+| training/calibration | `FOP-D04`, `FOP-G07`; `FUNC-010/022/023/030/031` | `DOC_CONFIRMED; C5_ONLY; TEST_REQUIRED` |
+| strategy discovery | `FOP-G07`; `FUNC-022/023/025/031` | `DOC_CONFIRMED; C5_ONLY; TEST_REQUIRED` |
+| parameter search | `FOP-D04`, `FOP-G07`; `FUNC-010/022/023/030/031` | `DOC_CONFIRMED; C5_ONLY; TEST_REQUIRED` |
+| VPS/infra comparative analysis | `FOP-B09`, `FOP-G03`, `FOP-G04`; `FUNC-021/023/024/032` | `DOC_CONFIRMED; C5_ONLY; TEST_REQUIRED` |
+
 ## Audit conclusion
 
-Canonical mutation rows are all `C0`; no `C2`, `C3`, `C4` or `C5` row writes economic truth directly. Every network/disk/remote operation says `NO` for coordinator blocking. Baseline `C1` work is deliberately small and bounded; moving it to `C2` requires semantic parity and end-to-end evidence, not a microbenchmark alone.
+Canonical mutation rows are all `C0`; no `C1`, `C2`, `C3`, `C4` or `C5` row writes canonical
+economic truth directly. Every network/disk/remote operation says `NO` for coordinator blocking.
+Baseline `C1` work is deliberately small and bounded; moving it to `C2` requires semantic parity
+and end-to-end evidence, not a microbenchmark alone. This matrix contains the 99 inspected baseline
+function/responsibility rows. Preliminary Risk and full T1 are two temporal visits inside existing
+`FOP-F01`, not a new Rust function, Risk rule or Prompt 2 operation.

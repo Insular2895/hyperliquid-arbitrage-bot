@@ -32,6 +32,26 @@ C0 captures a coherent state cursor/version boundary and immutable snapshot hand
 - Safe shutdown stops new risk, drains critical records within a bound, finalizes what can be proved and records unresolved/incomplete state. A timeout never claims clean durability.
 - Retention cleanup requires manifest/policy checks and cannot delete evidence still required for recovery, validation, incident or configured retention.
 
+## Durability boundary and crash points
+
+`enqueue accepted`, `writer received`, `bytes written`, `flush completed`, `fsync completed` (when
+configured), `checksum verified`, `manifest completed` and `archive verified` are distinct evidence
+states. None is silently relabeled as another. The exact point that satisfies the runtime durability
+acknowledgment remains the preserved open decision `ARCH-019`; this document does not select it.
+
+| Crash/failure point | What may be claimed | What must happen next | Acceptance evidence |
+|---|---|---|---|
+| before bounded handoff accepts | no Recorder possession | emit explicit handoff failure; P0 threat disables new risk while fill/state truth still commits | queue-full/failure event and no false durable flag |
+| after handoff, before write | accepted in volatile/background custody only | restart detects incomplete custody/journal boundary; reconcile and mark gap if unrecoverable | crash fixture at dequeue boundary |
+| during write/serialization | partial artifact only | ignore/quarantine partial; never publish complete manifest | truncated-write fixture |
+| after write, before configured durability boundary | written but not acknowledged durable | follow `ARCH-019` outcome; no invented durability | crash/restart matrix for each candidate boundary |
+| after checksum, before manifest completion | verified bytes but incomplete dataset membership | atomically finish or leave incomplete; readers reject incomplete membership | manifest atomicity fixture |
+| after local completion, before archive verification | locally complete; archive pending | retry/backoff and retain local evidence | archive outage/restart fixture |
+| shutdown drain deadline exceeded | only individually proven stages | mark unresolved/incomplete and retain health blocker | bounded shutdown fixture; no clean-close claim |
+
+Recorder priority controls which evidence is preserved under pressure. It never changes
+`recorder_seq`, C0 order, Fill application or economic priority.
+
 ## Measurements
 
 Enqueue cost, queue wait/backlog/full time, bytes/records by priority, writer throughput/tails, flush/fsync where used, compression CPU, chunk close time, checkpoint capture versus background write, drop/missingness, disk pressure and EventToDecision/Send interference.
