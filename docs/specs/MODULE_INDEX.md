@@ -24,3 +24,7 @@ Strong IDs/units, immutable snapshots, typed errors, no lookahead, versioned
 configuration/models, reason codes, bounded work, hard risk gates and replay/live
 parity apply everywhere. External Hyperliquid rules must be verified before the
 module leaves M0/M1 as applicable.
+
+## Cross-module research traceability — 2026-12-10
+
+Les 46 modules restent identiques. Les contrats spécialisés précisent les frontières existantes, pas de nouvelles crates/services. [Research index](../research/README.md) et [ADR-019](../decisions/ADR-019-external-challengers.md) sont proposés pour revue. FDO : FeedAdapter, Normalizer, BookEngine, Recorder, ReplayEngine, OFI, InfrastructureBenchmark. NAP : PrecisionEngine, Signer, NonceManager, ExecutionTransport, ReconciliationEngine, Fee/Accounting, CapabilityRegistry. HBP : ExchangeEmulator, ShadowBook, CounterfactualSimulator, EdgeSurvival, Participant, Slicing. QVA : Quant, Participant, CrossMarketResponse, OFI, InfrastructureBenchmark/ROI, Accounting. No second authoritative state, no runtime dependency before evidence. All M0, test IDs non exécutés.

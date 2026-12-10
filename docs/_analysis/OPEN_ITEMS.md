@@ -25,3 +25,11 @@ un seuil caché à inventer pendant l'implémentation.
 | OPEN-018 | Mécanique exacte prix/frais/nonce/rate limits Hyperliquid | règle externe évolutive | vérification officielle avant implémentation | Metadata/Fee/Nonce/Transport | phase concernée |
 | OPEN-019 | Capital micro-live et paliers | décision propriétaire + résultats | validation M4/M5 | Validation | micro-live |
 | OPEN-020 | Cross-venue trading et rebalancing | hors V1 active, risques additionnels | ADR et programme validation futurs | Graph, Inventory, Bridge | non V1 |
+
+## External challengers — open after 2026-12-10 revision
+
+- EXT-01 FDO: exact codec/protocol spot support, source depth/granularity, no upstream sequence guarantee, count coverage, paired capture/quality, measured first-arrival/resources, fallback readiness.
+- EXT-02 NAP: exact candidate commits/releases, licenses and transitive SBOM/distribution, target build, protected directional quantization/signature vectors, durable nonce strategy/clock, single transport, builder disabled, reconcile by account with complete evidence.
+- EXT-03 HBP: export per instrument/metadata, precision/timestamp loss, F1 isolated parity vs ShadowBook, causal latency distributions, F2 maker observed support/ALO mapping and OOS calibration.
+- EXT-04 QVA: preregister labels/episode/censor/split/support/cost and promotion criteria, ABIDES F4 stress only if incremental insight; compare infra methodology with strict trace IDs and economic ROI.
+- EXT-05 no packages benchmarked or installed, no venue capture/account orders, all statuses M0/NOT_RUN. Validate exact fees/permissions/limits at implementation. Source audit references and test IDs: [research](../research/README.md).
