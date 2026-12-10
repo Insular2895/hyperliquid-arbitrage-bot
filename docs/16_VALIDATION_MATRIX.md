@@ -44,9 +44,8 @@ nouveau risque et la preuve persistée — pas seulement « pas de crash ».
 
 - Release : tests critiques, golden/parity, deterministic replay, aucun défaut
   risk/security ouvert, performance/backpressure acceptable.
-- M3 : mêmes décisions/plans sur live data, aucun submit, reconciliation testée.
-- M4 : unknown/recovery/accounting/kill switches validés; capital et `Q_validated`
-  approuvés; rollback prêt.
+- M3 : même core et mêmes contrats sur données live, aucun submit, reconciliation testée. Parité stricte sur fixtures identiques ; sur feeds indépendants, comparer vues et cutoffs alignables sans exiger égalité de décisions à des timestamps différents.
+- Entrée micro-live (TT ou pilot maker dédié) : M3 pour la capacité testée, risk/recovery/accounting/kill et rollback validés en fixtures/replay/shadow, autorisation explicite, périmètre et taille bornés par preuves offline/shadow et limites du reviewer. Pas de preuve M4 réelle exigée avant le premier essai. Sortie M4 : résultats réels, calibration, reconciliation et `Q_validated` prouvé pour le mode, taille et contexte ; aucune généralisation de TT à MT/MTT.
 - Scaling/M5 : slippage/fill/PnL calibration, tails/ES, OOD/drift, recovery,
   infra et operations stables; paliers seulement.
 - Modèle : walk-forward/OOS, ablation, calibration, economic lift net de latence,
@@ -75,9 +74,13 @@ SRC-006 D6; SRC-005 risk/data; SRC-007/008 calibration.
 
 | Campagne | M1/M2 (offline) | M3 (shadow) | M4/M5 (si approuvé) |
 |---|---|---|---|
-| FDO feed | FDO-01..12 snapshot/diff, atomique, gap, count unknown, parity | paired read-only et first-arrival, quality | activation par marché/mode, rollback et sustained SLO |
-| NAP adapters | NAP-01..14 cap/precision/signing/nonce/IOC/ALO/unknown/reconcile | mock + shadow query/signing (sans envoi), fault tests | protected tiny orders par autorisation, no duplicate, accounting |
-| HBP simulation | HBP-01..12 exact fills isolés, depth shared, queue, latency no-lookahead | comparaison prédictions et observations | calibration actual fills/tails avant promotion maker |
+| FDO feed (optionnel) | FDO-01..08 + FDO-11 local M1 ; FDO-09 M2 ; FDO-10 fixture alignée | FDO-10/12 paired read-only, FDO-11 soak ; first-arrival, quality | activation par marché/mode, rollback et sustained SLO |
+| NAP adapters (optionnel) | NAP-01..14 fixtures/mocks/build selon phase ; aucune preuve live requise | shadow query/signing sans submit, fault tests | exécution limitée via workflow micro-live approuvé, pas via benchmark CLI |
+| HBP simulation (optionnel) | HBP-01..12 parité déterministe + comparaison distributionnelle offline selon fidélité et données | comparaison des prédictions et observations ; maker non promu | observations pilot maker autorisé puis calibration OOS avant promotion maker |
 | QVA research | QVA-01..10 labels/OOS/ABIDES stress/causal trace | features observe-only, ROI benchmark | policy promotion si evidence et capability |
 
-Critiques : zéro violation INV-001..030 et zéro divergence inexpliquée de ledger, prix cap, état ou réservations ; tolérances non critiques pré-enregistrées, preuves comparables. Promotion séparée par composant/version/capability, pas d'adoption globale du package. Pour optimisation, gain économique conservateur après coûts ou réduction significative de temps/complexité à parité de sûreté et sans régression de performance pertinente ; pour modèle, calibration et lift OOS ou réduction de tail à coût accepté. Insuffisance de preuves = INCONCLUSIVE, pas PASS. Voir [protocoles](research/README.md).
+Critiques : zéro violation INV-001..030 et zéro divergence inexpliquée de ledger, prix cap, état ou réservations ; tolérances non critiques pré-enregistrées, preuves comparables. Promotion séparée par composant/version/capability, pas d'adoption globale du package. Pour une brique technique interchangeable, un gain de maintenance mesuré à parité de sûreté, exactitude, performance, coût total et enveloppe économique peut justifier une sélection technique, pas une promotion économique. Pour un upgrade d'infrastructure visant un gain de capture, appliquer QF-091 ; pour un modèle décisionnel, QF-101 et borne basse positive OOS ainsi que tail/confidence gates. Une réduction de risque seule ne déroge pas aux gates canoniques ; aucune sélection technique ne confère une permission live. Insuffisance de preuves = INCONCLUSIVE, pas PASS. Voir [protocoles](research/README.md).
+
+## Règles d'évidence
+
+Les phases de construction et les niveaux M sont distincts ; F (fidélité simulation) et P (participant) ne confèrent aucune permission. Chaque candidate peut être SKIP/INCONCLUSIVE sans bloquer un baseline indépendant validé. Un test NOT_RUN ne vaut jamais PASS. Parité mécanique exacte sur scénarios imposés ; qualité statistique OOS sur population et tirages documentés, pas égalité de seed inter-package. L'autorisation micro-live de collecte est bornée, distincte du manifeste de production et révocable ; elle conserve READY/gates hard, ne promeut pas le module en M4 avant preuve. Voir [roadmap](17_IMPLEMENTATION_ROADMAP.md) et [research](research/README.md).

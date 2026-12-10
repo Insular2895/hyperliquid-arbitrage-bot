@@ -8,7 +8,7 @@ perte/backpressure n'est pas cachée : event/metric/health gate selon priorité.
 
 Priorités en pression : P0 account/orders/fills/inventory/config; P1 fenêtres
 autour executions/incidents; P2 opportunities/features; P3 RAW marché général.
-P0 n'est jamais sacrifié volontairement.
+P0 n'est jamais sacrifié volontairement. Le Recorder n'est pas la barrière de commit pré-submit. Le journal transactionnel logique du ledger d'exécution existant rend durable l'intention, les réservations et le fence nonce avant émission via worker local asynchrone + ACK ; le Recorder observe les événements sans bloquer. Aucune écriture cloud ni fsync synchrone dans la décision ; l'ACK est une gate de submit, pas une pause du loop. Panne du journal => nouveau risque off, reconcile et procédure de sécurité selon constitution, pas de send sans preuve durable.
 
 ## Couches
 
@@ -56,4 +56,4 @@ SRC-003, SRC-005 D4, SRC-001/002 recorder history.
 
 ## Comparabilité des feeds et simulateurs
 
-Capturer les deux feeds en lecture seule sur le même hôte/horloge, sources distinctes et mêmes instruments/conditions, respecter limites API. Conserver subscription ACK, snapshot initial, diffs, reconnect/gaps, source depth/granularity, timestamps et arrival order. Distinguer doublons certains et updates de même timestamp légitimes. Checkpoints d'une session ne s'appliquent pas à une autre. Produire traces canonique vs candidate, hashes books/NetConvert/routes, first-arrival et coverage par fenêtre avec data quality. HFTBacktest : export par instrument à partir de normalized/RAW, métadonnées/FX/fees, loss flags ; aucune correction des timestamps ne remplace la source ni ne réordonne le replay canonique. Les résultats des 4 campagnes research sont versionnés comme artefacts, pas promus automatiquement.
+Capturer les deux feeds en lecture seule sur le même hôte/horloge, sources distinctes et mêmes instruments/conditions, respecter limites API. Conserver subscription ACK, snapshot initial, diffs, reconnect/gaps, source depth/granularity, timestamps et arrival order. Distinguer doublons certains et updates de même timestamp légitimes. Checkpoints d'une session ne s'appliquent pas à une autre. Produire hash RAW/état complet par source (reproductibilité), et hash projeté prix/quantité commun (comparaison seulement si instrument, profondeur, granularité, cutoff/alignement identiques). Counts inconnus, provenance et health ne sont pas assimilés à égalité ; NetConvert/routes uniquement sur capacité commune, différences/lag/coverage reportés. First-arrival réservé aux états alignables ; ne pas corriger le replay canonique. HFTBacktest : export par instrument à partir de normalized/RAW, métadonnées/FX/fees, loss flags ; aucune correction des timestamps ne remplace la source ni ne réordonne le replay canonique. Les résultats des 4 campagnes research sont versionnés comme artefacts, pas promus automatiquement.

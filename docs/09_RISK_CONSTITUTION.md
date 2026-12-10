@@ -68,7 +68,7 @@ disponibles; terminal viable; hard inventory bands; size/notional/impact;
 ## Gates avant submit et jambe suivante
 
 Réservation encore valide, book/price limit frais, nonce/signer/transport sains,
-ordre normalisé. Après un fill, recomposer inventory et quote avec quantité
+ordre normalisé et ACK de durabilité du journal d'exécution canonique pour intent/réservation/fence nonce. Revalider après attente de cet ACK, sans bloquer la boucle de décision ni Recorder (INV-030). Absence de preuve => pas d'émission ; aucune dérogation implicite en recovery. Après un fill, recomposer inventory et quote avec quantité
 réelle, revalider gates, puis comparer `EV_continue` et `EV_recovery`. Aucun
 output pré-trade ne traverse cette frontière.
 
@@ -101,7 +101,7 @@ implicite.
 ## Changement et preuve
 
 Config versionnée, four-eyes pour limites sensibles, replay + failure injection
-avant promotion, rollback atomique. Chaque reject/kill porte reason code, input
+avant promotion, rollback atomique de configuration uniquement après preuve de compatibilité et quiescence/reconciliation ; pas de remplacement d'une implémentation en présence d'ordre inconnu ou d'exposition non reprise en sécurité. Chaque reject/kill porte reason code, input
 versions et invariant/gate responsable.
 
 ## Sources
