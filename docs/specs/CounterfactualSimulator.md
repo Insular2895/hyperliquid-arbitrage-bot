@@ -26,7 +26,7 @@ Per-run branch state, seed and manifests.
 QF-048..063/075..080; exogenous vs interactive modes.
 
 ### Contrat challenger 2026-12-10
-F0 canonical replay; F1 HFTBacktest partial/latency isolated; F2 pessimistic/probabilistic queue models after evidence; F3 proprietary response/ShadowBook; F4 ABIDES synthetic stress only (P5), not market truth. Same inputs and manifest; normalized outcomes/quality, unsupported cases explicit. Aucun external runtime, double depth ou maker promotion automatique. Hot path uses bounded approved summaries; F4 synthetic != observed proof.
+F0 canonical replay; F1 HFTBacktest partial/latency isolated; F2 pessimistic/probabilistic queue models after evidence; F3 proprietary response/ShadowBook; F4 ABIDES synthetic stress only (P5), not market truth. Shared comparison manifest and distinct run manifests; deterministic fixtures exact on supported fields, stochastic exogenous scenarios common where injectable (otherwise distribution comparisons with CI); same seed across packages not sufficient. Normalized outcomes/quality, unsupported cases explicit. Aucun external runtime, double depth ou maker promotion automatique. Hot path uses bounded approved summaries; F4 synthetic != observed proof.
 
 ## Invariants
 
@@ -57,7 +57,7 @@ HBP-01..12, QVA-06/07 : mechanical/queue parity, OOS calibration, synthetic stre
 
 ## Maturity requirement
 
-F0/F1 M2; F2/F3 calibrated; F4 RESEARCH.
+F0/F1 native M2; F2 M2/M3 no orders, bounded maker pilot Phase 22 for evidence only, then M4/Phase 23 after observed OOS calibration; F3 calibrated; F4 RESEARCH. HFTBacktest/ABIDES optional; no TT baseline dependency.
 ## Open calibrated parameters
 
 Sample count, horizons, rejoin, response models/confidence.

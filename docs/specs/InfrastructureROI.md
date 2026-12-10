@@ -26,7 +26,7 @@ Comparison study/version and assumptions.
 QF-085..093.
 
 ### Contrat challenger 2026-12-10
-Estimate incremental capture via QF-085..093, same routes/capital/strategy/fidelity, account for feed quality, added CPU/network/storage, dependency/maintenance/license costs. Lower confidence bound over incremental cost or demonstrable engineering saving at safety/performance parity. No microbench percentage alone, no promotion if tail risk worsens or support insufficient.
+Estimate incremental capture via QF-085..093, same routes/capital/strategy/fidelity, account for feed quality, added CPU/network/storage, dependency/maintenance/license costs. Infrastructure upgrade → canonical QF-091 (LCB of gross PnL delta > SF * incremental cost) and robust NetPnL; cost-saving/downscale per existing QF-089/090 and NetPnL comparison. Software replacement engineering savings at measured safety/exactness/perf/total-cost and economic-envelope parity is a separate selection gate in research, not a bypass of QF-091. Quant models use QF-101; research tools use research fidelity/cost/time criteria. A technical KEEP is not a live permit. No microbench percentage alone, no promotion if tail risk worsens or support insufficient.
 
 ## Invariants
 

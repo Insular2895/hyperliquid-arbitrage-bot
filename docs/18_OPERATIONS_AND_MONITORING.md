@@ -23,7 +23,7 @@ versions et dernière preuve de sync. « Running » ne veut pas dire « trading 
 
 ## Alert classes
 
-- P0: unknown/unreconciled exposure, reservation invariant, signer/nonce/security,
+- P0: unknown/unreconciled exposure, reservation invariant, signer/nonce/security or durable journal failure,
   corrupted account state → new risk off, human page.
 - P1: stale/gap/feed/account disconnect, recovery failure, critical disk/clock →
   affected capability off/recovery-only.
@@ -36,7 +36,7 @@ Seuils sont `CALIBRATED`; alert actions sont locked and tested.
 ## Runbooks
 
 1. Feed/book desync: invalidate → risk-off affected markets → reconnect/snapshot
-   → compare sequences → readiness.
+   → verify fresh same-epoch snapshot, sequence only if supported, observation/sync age and quality → readiness. Candidate-only desync: invalidate candidate, keep healthy authority unless evidence casts doubt on it.
 2. Unknown order: preserve reservations → query/stream sync → dedupe fills →
    reconcile → recovery if exposed.
 3. Crash/reboot: no auto-ready → sync clocks/feed/account → reconcile → explicit
@@ -44,7 +44,7 @@ Seuils sont `CALIBRATED`; alert actions sont locked and tested.
 4. Disk pressure: protect P0/P1, rotate/archive verified chunks, degrade recorder,
    halt new risk if auditability/account data threatened.
 5. Model drift/OOD: fallback champion/conservative baseline or disable feature.
-6. Update failure: risk-off, rollback digest, migrate/restore safely, reconcile.
+6. Update/candidate failure: risk-off new risk, preserve reservations/streams/old recovery, resolve resting/unknown/partial and secure existing exposure, reconcile/quiesce; compatibility proof then exclusive handover, fresh snapshot, reconcile before READY. Old path unavailable => emergency procedure only, no blind replacement.
 7. Suspected secret compromise: halt new risk, revoke/rotate, reconcile/audit.
 
 ## Incident package

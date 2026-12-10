@@ -23,7 +23,7 @@ Signer secret provider, Recorder storage, InfrastructureMonitor, CapabilityRegis
 Installed/current/previous digest, schema/config and service state.
 ## Algorithms / formulas
 
-Preflight→sync→reconcile→ready; safe update/rollback flow.
+Preflight→sync→reconcile→ready; stop new risk → preserve reserves/account streams/current recovery → resolve unknown/resting/partial and existing route exposure → quiescence/reconcile → compatibility and exclusive handover (journal/fence preserved) → fresh feed epoch/reconcile → readiness. No ordinary rollback mid-route. If unavailable, stay risk-off, separately approved emergency recovery only. Lab outside production container, no shared mutable state/keys.
 ## Invariants
 
 No latest/privileged/socket; one writer/account; licence never blocks recovery.

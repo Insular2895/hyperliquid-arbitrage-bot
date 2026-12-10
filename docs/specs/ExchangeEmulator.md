@@ -26,7 +26,7 @@ Per-run orders, fills, nonces and account ledger.
 QF-084 arrival; fill mechanics by declared fidelity.
 
 ### Contrat challenger 2026-12-10
-HFTBacktest partialfillexchange.rs ack_new 387–653 parcourt niveaux et partial IOC; GTX crossing candidat ALO à vérifier. Même snapshot à arrival, qty/limit, precision, fees, latency et seed. ShadowBook déduit profondeur; external replay ne consomme pas depth entre ordres, donc isolated intent only si unsupported joint. Map status/reject/cancel/partial et fees aux contrats core, no atomic batch, no external lifecycle authority. Negative latency code = rejet technique typé + délai positif; pas de temps négatif. Future oracle hors décision.
+HFTBacktest partialfillexchange.rs ack_new 387–653 parcourt niveaux et partial IOC; GTX crossing candidat ALO à vérifier. Même snapshot à arrival, qty/limit, precision, fees et latence imposée en parité déterministe. Stochastique : scénario/tirages exogènes communs si injectables, sinon distributions et CI ; seed identique ne garantit pas mêmes tirages entre moteurs. ShadowBook déduit profondeur; external replay ne consomme pas depth entre ordres, donc isolated intent only si unsupported joint. Map status/reject/cancel/partial et fees aux contrats core, no atomic batch, no external lifecycle authority. Negative latency code = rejet technique typé + délai positif; pas de temps négatif. Future oracle hors décision.
 
 ## Invariants
 
@@ -39,7 +39,7 @@ Lost response, duplicate/partial fill, reject, timeout, disconnect.
 Scenarios exercise recovery/reconciliation and reservations.
 ## Performance requirements
 
-Deterministic for seed; accelerated replay capable.
+Deterministic per run manifest/RNG/seed; cross-engine exact parity only deterministic supported fields; calibration distributions separately; accelerated replay capable.
 ## Metrics
 
 Outcome rates, timing, rule rejects, parity error.

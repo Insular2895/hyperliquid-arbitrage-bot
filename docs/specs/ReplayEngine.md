@@ -26,7 +26,7 @@ Cursor/cutoff/simulated clock/seed/checkpoint.
 Recorder order and timing; no-lookahead; optional simulator integration.
 
 ### Contrat challenger 2026-12-10
-RunManifest inclut comparison/baseline/candidate IDs, code/dependency versions, source/protocol/metadata/fees, dataset checksums, config, clock/seed, F/P fidelity, environment, latency source (synthetic/measured/oracle) et conversion loss. Same normalized events vers core. HBT DERIVED par instrument/version, aucune correction de timestamp ne remplace canonical recorder order. Future interpolation oracle descriptif seulement. F0 hashes, F1 isolated, F2 calibrated et F4 synthetic distincts.
+RunManifest inclut comparison/baseline/candidate IDs, code/dependency versions, source/protocol/metadata/fees, dataset checksums, config, clock/seed, F/P fidelity, environment, latency source (synthetic/measured/oracle) et conversion loss. Same normalized events vers core. Reproducibility hash uses complete individual run manifest; comparison_id references common inputs/scenarios and separate candidate/baseline run IDs; common scenario table keyed by event/intent, seed alone not cross-engine equivalence. HBT DERIVED par instrument/version, aucune correction de timestamp ne remplace canonical recorder order. Future interpolation oracle descriptif seulement. F0 hashes, F1 isolated, F2 calibrated et F4 synthetic distincts.
 
 ## Invariants
 

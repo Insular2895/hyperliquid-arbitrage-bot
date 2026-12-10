@@ -29,6 +29,8 @@ update: fetch signed digest → verify → backup state/config → stop new risk
 failure: remain risk-off → rollback previous digest → reconcile → resume
 ```
 
+Une substitution de feed/transport/signer suit la même procédure : stop new risk, conserver réservations et chemin recovery actuel, résoudre resting/unknown/partial et sécuriser toute exposition de route active, prouver quiescence et reconciliation. Vérifier digest/config/schema/journal/fence nonce cible, relâcher/acquérir ownership exclusif sans double writer, bootstrap nouvel epoch, réconcilier avant READY. Si l'ancien composant est inutilisable, rester risk-off ; seule une procédure recovery d'urgence séparément validée et autorisée peut reprendre l'exposition sous ownership exclusif. Aucun rollback ordinaire sur état inconnu. Le laboratoire de comparaison est externe au process/container client, sans secret live ni état mutable commun.
+
 Un update ne remplace jamais une image mutable `latest`. La compatibilité
 schema/config est vérifiée avant activation. Rollback conserve preuve, données
 et state; il ne suppose pas que les ordres ont disparu.
