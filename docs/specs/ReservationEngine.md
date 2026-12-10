@@ -17,7 +17,7 @@ Resource proposal, actual snapshots, order/fill/reconcile events.
 ReservationSet/token or typed conflict; availability snapshots.
 ## Dependencies
 
-InventoryEngine, RouteDependencies, OrderStateMachine, ReconciliationEngine.
+Inventory snapshots, route dependencies and typed order/reconcile events; no synchronous calls back into execution or reconciliation.
 ## State
 
 Single-owner ledger by ReservationId/resource.
@@ -26,7 +26,7 @@ Single-owner ledger by ReservationId/resource.
 QF-073/074 and constraint accounting.
 ## Invariants
 
-Reserve before order; availability nonnegative; unknown/cancel-request retains.
+Reserve before order; availability nonnegative; unknown/cancel-request retains. Pre-send durable arm includes reservation identity/amount/version; rollback retains existing reservations until terminal reconciliation and verified inventory. No expiry while armed/unknown.
 ## Failure modes
 
 Race, leak, premature release, duplicate commit, crash.

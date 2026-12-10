@@ -32,7 +32,7 @@ NO STALE/UNKNOWN/DOUBLE SPEND/BLIND RETRY; no PnL relaxation.
 Missing state, race, config drift, NaN, kill not latched.
 ## Risk interactions
 
-Is the final policy authority before reserve/submit/continue.
+Is the final policy authority before reserve/submit/continue. Recheck all current gates after async durable ACK; no risk decision overrides nonce admission/transport/durability. Candidate-only failure does not invalidate healthy independent authority; evidence of authoritative doubt blocks affected risk. Experimental permission is scoped, expiring and additional to all hard gates; not M4 production permission. Rollback retains recovery/reservations until safe quiescence.
 ## Performance requirements
 
 Bounded deterministic evaluation; no network/disk.

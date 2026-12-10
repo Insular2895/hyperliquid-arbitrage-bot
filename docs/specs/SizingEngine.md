@@ -23,7 +23,7 @@ QuantEngine, InventoryEngine, ReservationEngine, CounterfactualSimulator.
 Pur sur snapshots/version IDs.
 ## Algorithms / formulas
 
-QF-026/027 and 075..077.
+QF-026/027 and 075..077. Q_validated is a result of evidence for mode, market, size and regime. Explicit admissible set/bands, not all sizes <= supremum (nonmonotone gates possible). Before first M4, owner-approved bounded experiment size relies on M2/M3 evidence and hard gates, not claimed real validated capacity. No TT→MT transfer. No extrapolation beyond observed executable book depth.
 ## Invariants
 
 No assumed smoothness; every quantity precision-valid; visible depth≠capacity.

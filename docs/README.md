@@ -11,7 +11,8 @@ les formules, la validation et l'exploitation. Elle n'implémente rien.
 2. Documents maîtres `00` à `18`.
 3. ADR acceptés lors de la revue.
 4. Specs modules.
-5. Notes historiques et extractions.
+5. Contrats et protocoles de recherche dans `research/` (candidats, aucune autorité sur les invariants).
+6. Notes historiques et extractions.
 
 En cas d'écart, ouvrir une contradiction; ne pas arbitrer silencieusement. Les
 valeurs `CALIBRATED`, les faits externes et toutes les décisions encore en revue
@@ -32,7 +33,7 @@ ne doivent pas être transformés en constantes.
 Commencer par [00_MASTER_ARCHITECTURE.md](00_MASTER_ARCHITECTURE.md), puis suivre
 l'ordre de [REVIEW_REQUIRED.md](REVIEW_REQUIRED.md). Les développeurs consultent
 ensuite [specs/MODULE_INDEX.md](specs/MODULE_INDEX.md); les reviewers suivent
-[_analysis/TRACEABILITY_MATRIX.md](_analysis/TRACEABILITY_MATRIX.md).
+[_analysis/TRACEABILITY_MATRIX.md](_analysis/TRACEABILITY_MATRIX.md), ainsi que la [matrice des challengers](research/README.md).
 
 ## Discipline
 
@@ -43,3 +44,7 @@ ensuite [specs/MODULE_INDEX.md](specs/MODULE_INDEX.md); les reviewers suivent
 - Replay, shadow et live utilisent les mêmes contrats et le même core.
 
 `DOCUMENTATION STATUS: REVIEW REQUIRED`
+
+## Révision challengers — 2026-12-10
+
+Les quatre plans de comparaison sont des extensions des responsabilités existantes, pas des nouveaux moteurs. ADR-019 est proposé pour revue. Les sources historiques restent intactes ; cette révision ne prétend pas refaire leur extraction. Aucune promotion ni benchmark de packages réalisé. [Rapport de consolidation](research/COHERENCE_REPORT.md) : 12 points traités, phases de test, limites et preuves encore requises.

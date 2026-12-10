@@ -38,3 +38,7 @@
 
 La traçabilité détaillée au niveau module est portée par les sections `Sources`
 des ADR et les dépendances/tests de `docs/specs/`.
+
+## External audit extension — 2026-12-10
+
+Historical SRC-001..008 traceability unchanged. New external source snapshots and official docs are tracked separately in [research index](../research/README.md), [ADR-019](../decisions/ADR-019-external-challengers.md). FDO-01..12 → feed/data/recorder/BookEngine; NAP-01..14 → QF-007/008/016, INV-004..015/025/026, signer/transport/reconciliation; HBP-01..12 → QF-009..013, 044..063, 084, INV-011..016, simulator/ShadowBook; QVA-01..10 → QF-044..063/084..104/106..110, research/infra/metrics. Tests are proposed, not evidence. Source tree refs are not released commit approval. No original source extraction modified. [COHERENCE_REPORT](../research/COHERENCE_REPORT.md) maps C01–C12 to contracts and tests; fixes documentation only, no execution evidence.

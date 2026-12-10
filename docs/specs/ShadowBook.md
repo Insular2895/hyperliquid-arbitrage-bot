@@ -24,6 +24,10 @@ Per-branch overlays and consumed levels.
 ## Algorithms / formulas
 
 QF-009..013/042; deterministic level depletion.
+
+### Contrat challenger 2026-12-10
+Core propriétaire overlay par branch/marché. Deux buy4 sur ask5 avant replenishment => total≤5, second≤1 après premier fill4, jamais 8. Déduire mécanique une fois; séparer historical updates et rejoin explicite, pas de restauration par snapshot sans policy. HFTBacktest isolated reference ne valide pas joint route si depth réutilisée. NetConvert et reservations canoniques.
+
 ## Invariants
 
 No negative depth; no double consumption; base history immutable.
@@ -48,6 +52,9 @@ Branch horizon/rejoin policy/fidelity.
 ## Tests
 
 Golden walks, concurrent routes, branch determinism, conflict policies.
+
+HBP-03/11 : shared depth, branch/rejoin, no negative qty, no depth creation by slices. QF-009..013/042 unchanged. Voir [protocole](../research/hftbacktest-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 F1; advanced response later.

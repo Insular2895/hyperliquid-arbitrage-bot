@@ -25,13 +25,13 @@ HOT policy, recorder retention, health/SLO, infra safety factor and resources.
 ## Remaining open questions
 
 Voir `_analysis/OPEN_ITEMS.md`, notamment règles exchange courantes, meilleur VPS
-et réseau Docker, node ROI, modèle champion, maker support et capital micro-live.
+et réseau Docker, node ROI, modèle champion, maker support et capital micro-live. Les nouveaux choix l2Book/l2, SDK/Nautilus, HFTBacktest F1/F2 et promotion de facteurs restent OPEN ; ABIDES F4 optionnel.
 
 ## External facts requiring revalidation
 
 Prix/precision/frais/nonce/rate limits/endpoints/permissions Hyperliquid; région
 et node; SDK/runtime/Docker/Ubuntu/security versions; fournisseurs et tarifs.
-Aucun de ces faits n'a été vérifié sur Internet pendant cette mission.
+La mission initiale n'avait pas vérifié ces faits sur Internet. Révision du 10/12/2026 : pages officielles subscriptions (l2), tick-and-lot-size, nonces et exchange endpoint relues ; preuve des règles au moment de la phase reste obligatoire. Aucune connexion au marché ni test de compte effectué.
 
 ## Recommended review order
 
@@ -59,3 +59,7 @@ et le traitement des external rules. Ne pas lancer l'implémentation avant cette
 revue.
 
 `DOCUMENTATION STATUS: REVIEW REQUIRED`
+
+## Revue ADR-019 et protocoles
+
+[ADR-019](decisions/ADR-019-external-challengers.md) et [research](research/README.md) : approuver frontières et ordre des comparaisons, pin versions/licences, critères et budgets pré-enregistrés. 46 modules, 110 QF, 30 INV, 26 phases préservés. Aucun benchmark de packages exécuté ; tous les tests nommés sont à réaliser. Voir [rapport de consolidation des 12 points](research/COHERENCE_REPORT.md) : corrections documentaires et matrice des 48 tests, aucune autorisation de merge/live.
