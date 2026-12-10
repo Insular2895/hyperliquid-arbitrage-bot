@@ -24,6 +24,10 @@ Fee schedule/account tier effective-dated.
 ## Algorithms / formulas
 
 QF-014/015.
+
+### Contrat challenger 2026-12-10
+QF-014/015/016 and account-specific userFees canonical. Disable third-party builder attribution default in candidate. Unexpected builder charge/field requires evidence and reconcile; actual fill fee and feeToken authoritative, optional builderFee included in fee per inspected official schema: do not double count. Fee metadata unknown => no trade; no HFTBacktest example fee or assumed rebate.
+
 ## Invariants
 
 Aucun taux hardcodé; unknown/stale fee = hard reject.
@@ -48,6 +52,9 @@ Source/refetch policy, non valeur économique.
 ## Tests
 
 Maker/taker/rebate/change/history/rounding/golden.
+
+NAP-02/06/10, HBP-02, QVA-10: fee asset, builder fee, unknown fees and rounding. Voir [protocole](../research/nautilus-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 parity; M4 actual fee calibration.

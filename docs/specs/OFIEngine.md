@@ -24,6 +24,10 @@ Rolling bounded accumulators by market/window/level.
 ## Algorithms / formulas
 
 QF-028..033.
+
+### Contrat challenger 2026-12-10
+Compact l2 observed price/size diffs can support OFI only after FDO parity; missing n != zero and out-of-depth != cancel. No invented L3 events. OBSERVE_ONLY until QVA ablation yields OOS net lift after compute and confidence gates.
+
 ## Invariants
 
 No future events; reset/gap handling explicit.
@@ -48,6 +52,9 @@ Windows/levels/weights calibrated.
 ## Tests
 
 Hand-computed sequences, gap/reset, temporal no-lookahead, load.
+
+FDO-06/10, QVA-02..05: as-of and feature availability. Voir [protocole](../research/feed-optimization/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 observe-only; decision use after OOS lift.

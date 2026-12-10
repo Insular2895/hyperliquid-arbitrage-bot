@@ -24,6 +24,10 @@ Per-plan remaining/fills/child IDs.
 ## Algorithms / formulas
 
 Policy explicitly evaluated against unsliced baseline; no fixed fragmentation.
+
+### Contrat challenger 2026-12-10
+HFTBacktest isolated partial/latency challenger; shared depth stays ShadowBook owner. Same total reserved size, arrival time/model, fees, expiry/limits; actual fills drive next child. Compare unsliced vs sliced net PnL, recovery cost, tails and latency, no creation of depth. Disabled until M4 evidence.
+
 ## Invariants
 
 Sum children≤reserved total; actual fills drive remaining; no TWAP default.
@@ -48,6 +52,9 @@ Disabled by default unless policy validated.
 ## Tests
 
 Rounding/sums, partials/cancels, no-depth-creation property.
+
+HBP-03/04/11/12: shared capacity, partial actual qty, sum children≤reserved, unsliced comparator. Voir [protocole](../research/hftbacktest-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 research; M4 before live enablement.

@@ -24,6 +24,10 @@ Per-run samples and environment manifest.
 ## Algorithms / formulas
 
 QF-084..087; paired/controlled comparisons when possible.
+
+### Contrat challenger 2026-12-10
+FDO/NAP/HBP/QVA manifests pin source/release, machine, clocks, toolchain, config, fixtures, run order/warmup/repeats. Godzilla methodology reference, strict causal trace IDs instead of nearest timestamp join; Nautilus published Criterion means not our P50. Local decode/book/sign/serialize/mock vs replay vs paired public shadow vs approved micro-live separate. Record p50/p95/p99/p99.9, sample count/uncertainty, alloc/CPU/RSS/disk/bytes/drops, first-arrival, feed age, recovery; no sum of unrelated percentiles, no network/matching claim from mock. Benchmark has no order permission, no resource contention with live. Evaluate precision+safety and QF-085..093, not fastest alone.
+
 ## Invariants
 
 Comparable universe/config; clock quality declared; no hidden tuning.
@@ -48,6 +52,9 @@ Duration/warmup/probes/candidates versioned.
 ## Tests
 
 Synthetic latency, reproducibility, clock failure and report integrity.
+
+FDO-12, NAP-14, HBP-12, QVA-08/09: same conditions, causal trace, manifest, no order, confidence and negative trial. Voir [protocole](../research/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 tool; production decision needs repeated evidence.

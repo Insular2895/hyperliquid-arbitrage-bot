@@ -24,6 +24,10 @@ Append-only ledger and derived balances/equity.
 ## Algorithms / formulas
 
 QF-015, 080, 093, 097/098, 106..110.
+
+### Contrat challenger 2026-12-10
+Canonical ledger remains source of truth; compare external reports/QuantStats/Empyrical/GS Quant offline only. Unexpected builder fee or asset mismatch triggers reconcile; if builder fee included in total fee, no second subtraction. Daily return conventions, external cashflows excluded, FX/as-of and annualization explicit (365 only complete daily crypto), undefined ratios not zero, no duplicate PnL.
+
 ## Invariants
 
 Fill once; external flows excluded; components separate; no double fees.
@@ -48,6 +52,9 @@ Numeraire/valuation sources/cadence versioned.
 ## Tests
 
 Ledger balance, duplicates, external flows, recovery and restart.
+
+NAP-06/10/12, QVA-10: fill once, fee asset, included builder fee, net vs gross, external flows and metrics. Voir [protocole](../research/quantitative-validation/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2; M3 shadow account; M4 real audit.
