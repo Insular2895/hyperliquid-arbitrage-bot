@@ -17,7 +17,7 @@ Local ledgers/checkpoints and exchange account/open-order/fill evidence.
 ReconciliationState/events, verified snapshot or escalation.
 ## Dependencies
 
-ExecutionTransport, OrderStateMachine, Inventory/Accounting/Reservation.
+Typed query requests via read-only transport interface; Order/Fill/Inventory/Accounting/Reservation snapshots and events. Emits evidence/results to Coordinator and canonical reducers, no synchronous reverse calls.
 ## State
 
 RECONCILE_REQUESTED/FETCHING/COMPARING/RESOLVING/CONSISTENT ou UNRESOLVED.

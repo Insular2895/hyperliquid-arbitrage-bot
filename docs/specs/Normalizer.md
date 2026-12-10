@@ -26,7 +26,7 @@ Parser/schema versions et source mapping.
 Conversions explicites unités/precision sans économie.
 
 ### Contrat challenger 2026-12-10
-WsL2 snapshot/diff/compressed: valider schema/coin/epoch, bounded decoding, Decimal price/qty et indices de suppression sur carnet précédent. order_count: Option; absent != zéro; aucune invention L3/cancel. Conserver original bytes, arrival index, source depth, quality, provenance et metadata version.
+WsL2 snapshot/diff/compressed: valider schema/coin/epoch, bounded decoding, Decimal price/qty et indices de suppression référencés à la ladder wire précédente. Normalizer vérifie le schéma et les bornes du payload, ne consulte/mute pas le carnet ; BookEngine seul valide les indices contre l'état précédent. order_count: Option; absent != zéro; aucune invention L3/cancel. Conserver original bytes, arrival index, source depth, quality, provenance et metadata version.
 
 ## Invariants
 

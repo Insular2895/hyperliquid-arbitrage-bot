@@ -17,7 +17,7 @@ OrderIntent, transport responses, order/fill/account events.
 OrderState events and actual filled totals.
 ## Dependencies
 
-ExecutionTransport, Recorder, ReconciliationEngine.
+Typed evidence events from transport/reconciliation and existing execution journal; Recorder observes. No synchronous callback dependency on transport/reconciliation.
 ## State
 
 Per OrderIntent/CLOID/exchange ID plus append-only fill set.
@@ -25,7 +25,7 @@ Per OrderIntent/CLOID/exchange ID plus append-only fill set.
 
 `CREATED→NONCE_ASSIGNED→SIGNED→SENT→PENDING_RESOLUTION`, branches
 `RESTING/PARTIALLY_FILLED/FILLED/CANCEL_REQUESTED/CANCELED/REJECTED/UNKNOWN`,
-puis `TERMINAL_RECONCILED`; reducers idempotents.
+puis `TERMINAL_RECONCILED`; reducers idempotents. Internal pre-send durable arm/ACK is evidence attached to SIGNED, not a sixth state machine or venue ACK. Crash after arm and before known terminal evidence => UNKNOWN; only provably unarmed/unsent intent may be NOT_SENT. Reservation release requires canonical terminal proof. Journal append/commit async with bounded queue; no durable ACK => no submit.
 ## Invariants
 
 SENT may fill; cancel sent≠cancelled; fill applied once; no blind retry.
@@ -43,7 +43,7 @@ Bounded event apply and lookup.
 Transitions, time-in-state, duplicates, unknown/late fills.
 ## Persistence
 
-Intent, transitions, fill ledger and correlations.
+Canonical execution journal (intent, reservation links, nonce fence, signed payload fingerprint, pre-send arm and transitions), fill ledger and correlations; durable ACK before any emission, Recorder audit copy nonblocking. No private key or replayable signed wire secrets in diagnostics.
 ## Configuration
 
 Timeouts only trigger uncertainty actions, not non-fill assumptions.
