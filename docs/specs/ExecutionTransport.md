@@ -24,6 +24,10 @@ Connection/session/rate-limit health, request IDs.
 ## Algorithms / formulas
 
 Protected IOC/ALO encoding per official verified rules.
+
+### Contrat challenger 2026-12-10
+Baseline minimal vs SDK et Nautilus isolés par candidate_id. Wire spot IOC/ALO explicite, aucun GTC par défaut/market/trigger/builder; intent durable et CLOID stable. Une seule voie HTTP ou WS par tentative, aucun racing/duplicate. NOT_SENT certain / VENUE_REJECTED prouvé / AMBIGUOUS. Timeout/parse after send => UNKNOWN, reservation conservée, reconcile; ACK != fill; cancel != canceled; batch non atomique. Scheduled cancel account-wide non activé implicitement. Benchmark mock/shadow/no submit et micro-live approuvé distincts.
+
 ## Invariants
 
 No blind retry; persistent ready connection; request/intent correlation.
@@ -48,6 +52,9 @@ Endpoints/connections/rate policies external-verified.
 ## Tests
 
 Mock loss/duplication/timeout/rate/reconnect and official fixtures.
+
+NAP-04..14: cap, TIF, attribution, nonce, lost response, partial/cancel race, reconciliation, rate limit, build/license. Voir [protocole](../research/nautilus-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 emulator; M3 shadow query; M4 protected submit.

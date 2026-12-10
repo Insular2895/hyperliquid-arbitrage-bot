@@ -24,6 +24,10 @@ ConnectionId, last event/sequence, reconnect/backoff et capability.
 ## Algorithms / formulas
 
 Ordonnancement source; aucune formule économique.
+
+### Contrat challenger 2026-12-10
+Baseline l2Book, challenger l2 snapshot/diffs. ConnectionId/subscription epoch par marché/source. UNSYNCED → WAIT_SNAPSHOT → SYNCED → INVALID → RESYNCING. Reconnect/drop invalide epoch et marchés; snapshot frais requis. Second feed shadow isolé; aucune fusion entre sessions. Local arrival index ≠ exchange sequence. Capturer ACK, timestamps, bytes, quality; pas de fallback aveugle. Nautilus book/sync.rs et book/recovery.rs sont références.
+
 ## Invariants
 
 Chaque payload reçu est attribuable; gap/reconnect jamais caché.
@@ -48,6 +52,9 @@ Endpoints, subscriptions, backoff, source priority versionnés.
 ## Tests
 
 Fixtures, malformed/reorder/duplicate/gap/reconnect et load.
+
+FDO-04/05/07/10/11/12; NAP-13: equal timestamps, epoch, reconnect, codec, paired shadow, pressure, rate limit. Voir [protocole](../research/feed-optimization/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M1 fixtures; M2 replay; M3 live shadow avant ordre.
