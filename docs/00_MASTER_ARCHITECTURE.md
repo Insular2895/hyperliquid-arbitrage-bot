@@ -187,7 +187,7 @@ Public snapshots + incremental candidate (independent feed sessions)
     → actual exchange fills, reconciliation, accounting
                        │
                        └─ immutable research exports
-                          → baseline vs candidate (same manifest)
+                          → baseline vs candidate (shared comparison manifest; separate run manifests)
                           → parity / fault tests / performance / economics
                           → KEEP / ADAPT / SKIP / INCONCLUSIVE
                           → reviewed Capability Manifest + rollback

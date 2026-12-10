@@ -47,4 +47,4 @@ ensuite [specs/MODULE_INDEX.md](specs/MODULE_INDEX.md); les reviewers suivent
 
 ## Révision challengers — 2026-12-10
 
-Les quatre plans de comparaison sont des extensions des responsabilités existantes, pas des nouveaux moteurs. ADR-019 est proposé pour revue. Les sources historiques restent intactes ; cette révision ne prétend pas refaire leur extraction. Aucune promotion ni benchmark de packages réalisé.
+Les quatre plans de comparaison sont des extensions des responsabilités existantes, pas des nouveaux moteurs. ADR-019 est proposé pour revue. Les sources historiques restent intactes ; cette révision ne prétend pas refaire leur extraction. Aucune promotion ni benchmark de packages réalisé. [Rapport de consolidation](research/COHERENCE_REPORT.md) : 12 points traités, phases de test, limites et preuves encore requises.

@@ -35,8 +35,7 @@ décision. JumpScore est un diagnostic calibré, pas un threshold universel.
 
 ## Qualité et fallbacks
 
-Book stale/crossed/incomplet, gap sequence, horloge incohérente ou metadata
-unknown invalident le marché affecté. En absence de support modèle, fallback
+Book autoritaire stale/crossed/incomplet pour la taille/feature demandée, gap détecté, horloge incohérente ou metadata unknown invalident la capacité concernée. La profondeur non observée est inconnue, pas nulle ni extrapolable. Distinguer transport, observation, synchronisation vérifiée et last-change ; un incident candidat isolé n'invalide pas une autorité saine. En absence de support modèle, fallback
 conservateur ou reject; jamais une valeur neutre optimiste.
 
 ## Validation

@@ -62,4 +62,4 @@ revue.
 
 ## Revue ADR-019 et protocoles
 
-[ADR-019](decisions/ADR-019-external-challengers.md) et [research](research/README.md) : approuver frontières et ordre des comparaisons, pin versions/licences, critères et budgets pré-enregistrés. 46 modules, 110 QF, 30 INV, 26 phases préservés. Aucun benchmark de packages exécuté ; tous les tests nommés sont à réaliser.
+[ADR-019](decisions/ADR-019-external-challengers.md) et [research](research/README.md) : approuver frontières et ordre des comparaisons, pin versions/licences, critères et budgets pré-enregistrés. 46 modules, 110 QF, 30 INV, 26 phases préservés. Aucun benchmark de packages exécuté ; tous les tests nommés sont à réaliser. Voir [rapport de consolidation des 12 points](research/COHERENCE_REPORT.md) : corrections documentaires et matrice des 48 tests, aucune autorisation de merge/live.

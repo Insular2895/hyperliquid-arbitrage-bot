@@ -18,7 +18,7 @@ ReplayFeed + PointInTimeState + ExecutionPlan + RunManifest
   → fills, residual exposure, recovery, accounting
   → outcome distribution + confidence gates
 
-Offline only: same manifest → HFTBacktest F1/F2 challenger → parity/error report
+Offline only: shared comparison manifest + distinct run manifests → HFTBacktest F1/F2 challenger → parity/error report
               synthetic agent scenarios → ABIDES F4/P5 stress report
 ```
 

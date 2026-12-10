@@ -4,7 +4,7 @@
 
 Cette roadmap n'autorise pas l'implémentation avant revue. Une phase commence
 seulement si ses contrats/invariants sont acceptés, ses dépendances ont le niveau
-requis et son DoD est mesurable. Travailler en vertical slices; recorder tôt;
+requis et son DoD est mesurable. Chaque ligne distingue le DoD natif obligatoire des comparaisons facultatives : tous les IDs FDO/NAP/HBP/QVA désignent les campagnes candidates (les tests de sûreté homologues du baseline restent obligatoires). Un candidat non évalué ou rejeté ne bloque pas la phase native ; son activation reste interdite. La matrice exhaustive des 48 IDs est dans [rapport de consolidation](research/COHERENCE_REPORT.md). Travailler en vertical slices; recorder tôt;
 replay avant modèles sophistiqués. Architecture finale-capable, fonctionnalités
 progressivement activées.
 

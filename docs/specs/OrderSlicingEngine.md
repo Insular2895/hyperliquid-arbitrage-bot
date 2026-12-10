@@ -26,7 +26,7 @@ Per-plan remaining/fills/child IDs.
 Policy explicitly evaluated against unsliced baseline; no fixed fragmentation.
 
 ### Contrat challenger 2026-12-10
-HFTBacktest isolated partial/latency challenger; shared depth stays ShadowBook owner. Same total reserved size, arrival time/model, fees, expiry/limits; actual fills drive next child. Compare unsliced vs sliced net PnL, recovery cost, tails and latency, no creation of depth. Disabled until M4 evidence.
+HFTBacktest isolated partial/latency challenger; shared depth stays ShadowBook owner. Same total reserved size, deterministic arrival events or common exogenous stochastic scenarios with separate model outputs/CI, fees, expiry/limits; actual fills drive next child. Compare unsliced vs sliced net PnL, recovery cost, tails and latency, no creation of depth. Disabled until M4 evidence.
 
 ## Invariants
 
