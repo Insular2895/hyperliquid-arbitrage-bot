@@ -24,6 +24,10 @@ Bounded queues, open chunk, sequence, upload/retention status.
 ## Algorithms / formulas
 
 Append/rotate/checksum/verify; P0→P3 degradation order.
+
+### Contrat challenger 2026-12-10
+RAW per source/session/epoch, compression originale, ACK, snapshot/diff, arrival index, local clocks, source ts, parser/metadata versions et explicit gap. P0 et fan-out nonblocking préservés; menace audit bloque nouveau risque. Paired feeds séparés; DERIVED HBT exports par instrument/version + loss flags; aucun deuxième recorder. Trace raw event→decision→intent→send/fill strict, pas de jointure timestamp seul. Pas de contention benchmark avec live.
+
 ## Invariants
 
 P0 protected; loss/backpressure explicit; closed chunks immutable.
@@ -48,6 +52,9 @@ Chunk/retention/watermarks/upload calibrated.
 ## Tests
 
 Crash/corruption/disk/full/backpressure/restore/checksum/load.
+
+FDO-05/09/11/12, HBP-09/10, QVA-08 : replay order, bytes immuables, gap/pressure, causal trace. Voir [protocole](../research/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M1 early; soak before M3; prod retention M4.

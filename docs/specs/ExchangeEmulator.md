@@ -24,6 +24,10 @@ Per-run orders, fills, nonces and account ledger.
 ## Algorithms / formulas
 
 QF-084 arrival; fill mechanics by declared fidelity.
+
+### Contrat challenger 2026-12-10
+HFTBacktest partialfillexchange.rs ack_new 387–653 parcourt niveaux et partial IOC; GTX crossing candidat ALO à vérifier. Même snapshot à arrival, qty/limit, precision, fees, latency et seed. ShadowBook déduit profondeur; external replay ne consomme pas depth entre ordres, donc isolated intent only si unsupported joint. Map status/reject/cancel/partial et fees aux contrats core, no atomic batch, no external lifecycle authority. Negative latency code = rejet technique typé + délai positif; pas de temps négatif. Future oracle hors décision.
+
 ## Invariants
 
 No atomic batch assumption; fills dedupable; cancel sent≠cancelled.
@@ -48,6 +52,9 @@ Latency/failure distributions and external rules verified.
 ## Tests
 
 All state transitions, races, restart, property and live calibration.
+
+HBP-01..06/08/11/12 : buy4 asks100x2,101x3 cap101=>4 VWAP100.5; cap100=>2; shared depth, partials et latency. Voir [protocole](../research/hftbacktest-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 before execution core; actual parity improves at M4.

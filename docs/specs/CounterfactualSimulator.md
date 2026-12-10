@@ -24,6 +24,10 @@ Per-run branch state, seed and manifests.
 ## Algorithms / formulas
 
 QF-048..063/075..080; exogenous vs interactive modes.
+
+### Contrat challenger 2026-12-10
+F0 canonical replay; F1 HFTBacktest partial/latency isolated; F2 pessimistic/probabilistic queue models after evidence; F3 proprietary response/ShadowBook; F4 ABIDES synthetic stress only (P5), not market truth. Same inputs and manifest; normalized outcomes/quality, unsupported cases explicit. Aucun external runtime, double depth ou maker promotion automatique. Hot path uses bounded approved summaries; F4 synthetic != observed proof.
+
 ## Invariants
 
 Mechanical/response separation; no lookahead; fidelity honestly declared.
@@ -48,6 +52,9 @@ Fidelity, samples, horizon/rejoin and model versions.
 ## Tests
 
 Determinism, golden F0/F1, decomposition, no-lookahead, convergence.
+
+HBP-01..12, QVA-06/07 : mechanical/queue parity, OOS calibration, synthetic stress distinct. Voir [protocole](../research/hftbacktest-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 F0/F1 M2; F2/F3 calibrated; F4 RESEARCH.

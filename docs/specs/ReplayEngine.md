@@ -24,6 +24,10 @@ Cursor/cutoff/simulated clock/seed/checkpoint.
 ## Algorithms / formulas
 
 Recorder order and timing; no-lookahead; optional simulator integration.
+
+### Contrat challenger 2026-12-10
+RunManifest inclut comparison/baseline/candidate IDs, code/dependency versions, source/protocol/metadata/fees, dataset checksums, config, clock/seed, F/P fidelity, environment, latency source (synthetic/measured/oracle) et conversion loss. Same normalized events vers core. HBT DERIVED par instrument/version, aucune correction de timestamp ne remplace canonical recorder order. Future interpolation oracle descriptif seulement. F0 hashes, F1 isolated, F2 calibrated et F4 synthetic distincts.
+
 ## Invariants
 
 Same manifest→same output; future invisible; gaps declared.
@@ -48,6 +52,9 @@ Mode/speed/fidelity/dataset/config/model/seed explicit.
 ## Tests
 
 Repeat hashes, checkpoint equivalence, no-lookahead, schema/gap failures.
+
+FDO-09/10, HBP-05/09/10/12, QVA-02/04 : repeat hashes, no-lookahead, scope/time/grid, cutoff. Voir [protocole](../research/hftbacktest-parity/README.md). Tests non exécutés.
+
 ## Maturity requirement
 
 M2 foundation before advanced strategy.
