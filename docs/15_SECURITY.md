@@ -49,3 +49,7 @@ sans preuve de test.
 ## Sources
 
 SRC-006 D5, SRC-004 nonce/signer, SRC-005 invariants.
+
+## Supply chain et autorité des adaptateurs
+
+NautilusTrader (LGPL-3.0 indiqué dans le code inspecté) et SDK Rust Hyperliquid (MIT dans Cargo.toml inspecté) ne sont pas approuvés à la redistribution ; vérifier release exacte, obligations de linking/remplacement/source/notices, transitive licenses, SBOM, vulnérabilités et reproductibilité avant promotion Docker. Aucun code copié en violation de licence. HFTBacktest/ABIDES/Alphalens/D-Tale isolés de la production, lecture d'artefacts sans secrets, egress et ressources bornés. Le candidat ne reçoit pas de master key ; builder attribution et approbation tierce désactivées, aucun transfert/retrait/approval non prévu ; wire validation compare bytes signés vs autorisés. One signer/agent owner, durable issuance fence et recovery selon règles revalidées ; ne jamais réutiliser un agent révoqué. Aucun fallback de credentials ou endpoint mainnet implicite. Tests et restrictions : [nautilus-parity](research/nautilus-parity/README.md).

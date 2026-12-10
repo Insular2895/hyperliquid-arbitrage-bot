@@ -70,3 +70,14 @@ sample, report versionné avec dataset/config/code/model/capital/risk/fidelity.
 ## Sources
 
 SRC-006 D6; SRC-005 risk/data; SRC-007/008 calibration.
+
+## Matrice additionnelle — challengers (preuves non exécutées)
+
+| Campagne | M1/M2 (offline) | M3 (shadow) | M4/M5 (si approuvé) |
+|---|---|---|---|
+| FDO feed | FDO-01..12 snapshot/diff, atomique, gap, count unknown, parity | paired read-only et first-arrival, quality | activation par marché/mode, rollback et sustained SLO |
+| NAP adapters | NAP-01..14 cap/precision/signing/nonce/IOC/ALO/unknown/reconcile | mock + shadow query/signing (sans envoi), fault tests | protected tiny orders par autorisation, no duplicate, accounting |
+| HBP simulation | HBP-01..12 exact fills isolés, depth shared, queue, latency no-lookahead | comparaison prédictions et observations | calibration actual fills/tails avant promotion maker |
+| QVA research | QVA-01..10 labels/OOS/ABIDES stress/causal trace | features observe-only, ROI benchmark | policy promotion si evidence et capability |
+
+Critiques : zéro violation INV-001..030 et zéro divergence inexpliquée de ledger, prix cap, état ou réservations ; tolérances non critiques pré-enregistrées, preuves comparables. Promotion séparée par composant/version/capability, pas d'adoption globale du package. Pour optimisation, gain économique conservateur après coûts ou réduction significative de temps/complexité à parité de sûreté et sans régression de performance pertinente ; pour modèle, calibration et lift OOS ou réduction de tail à coût accepté. Insuffisance de preuves = INCONCLUSIVE, pas PASS. Voir [protocoles](research/README.md).

@@ -10,7 +10,7 @@ basse couvrent son coût.
 
 Un VPS/client, CPU, NVMe local, connexions persistantes, feed public, container
 unique. Un node ou feed alternatif est compatible par `FeedAdapter` mais non
-requis. Le meilleur emplacement/fournisseur reste `OPEN` jusqu'au benchmark;
+requis. Le meilleur emplacement/fournisseur et le choix `l2Book` vs `l2` restent `OPEN` jusqu'au benchmark;
 Tokyo est une hypothèse source à revalider, pas une constante.
 
 ## Chemin de latence
@@ -26,7 +26,7 @@ Même période/opportunity universe/config/capital/fidelity autant que possible;
 horloges saines; manifest machine/kernel/runtime/network/container/feed; warmup;
 durée couvrant régimes; raw samples et confidence intervals. Mesurer aussi CPU
 steal/scheduler, memory, disk/recorder, packet loss, DNS/TLS/reconnect, send→ack
-et send→fill. `hl-infra-benchmark` ne trade pas.
+et send→fill. `hl-infra-benchmark` ne trade pas. Les méthodes de mesure Nautilus/Godzilla sont des références, pas des SLO ni des résultats sur notre VPS.
 
 ## ROI
 
@@ -55,3 +55,7 @@ et comportements réseau : `EXTERNAL_RULE_REQUIRES_REVALIDATION`.
 ## Sources
 
 SRC-008 infrastructure; SRC-006 deployment; QF-084..093.
+
+## Benchmark de composants
+
+Même fixture, binaire release/instrumentation, OS/arch/CPU, toolchain, versions, warmup/repeats et attribution de coûts ; séparer microbench local decode/book/signing/transport mock, replay déterministe, paired shadow public et mesure autorisée en micro-live. P50/P95/P99/P99.9, sample count et incertitude, drops/gaps, CPU/RSS/allocations, recorder bytes, queueing et recovery. Trace IDs stricts raw event→decision→intent→send→ack/fill ; jamais joindre l'ordre au tick le plus proche comme preuve causale. Réseau et matching non inclus dans un microbench ; distinguer RTT et one-way seulement si horloges validées. QF-085..093 pour effet économique, pas de simple ratio de microsecondes. Voir [research](research/README.md) et [quantitative validation](research/quantitative-validation/README.md).

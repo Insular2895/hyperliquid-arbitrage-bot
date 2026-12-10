@@ -22,13 +22,14 @@ reconstructible.
 8. Même core et mêmes contrats en replay, paper, shadow, micro-live et live.
 9. L'observation et l'enregistrement ne bloquent jamais le hot path.
 10. Activation progressive d'une architecture finale; pas de MVP jetable.
+11. Un seul core canonique et un seul propriétaire par état. Toute implémentation externe est un challenger derrière une frontière existante, admis seulement par preuve de parité, sûreté et gain net (ADR-019 proposé).
 
 ## Architecture logique
 
 ```text
-Exchange / Replay
-       │
-       ▼
+Exchange public / Replay
+   │  l2Book (baseline) | l2 (candidate; shadow first)
+   ▼
 FeedAdapter → Normalizer → BookEngine ───────────────→ Recorder
                               │                         │
                               ▼                         ▼
@@ -133,13 +134,12 @@ Les hard invariants sont des gates, non des coûts économiques.
 | Plan | Rôle |
 |---|---|
 | Rust core | feed, books, graph, quant, risk, execution, recorder, replay |
-| Python lab | Parquet/DuckDB, recherche, calibration, rapports, challengers |
+| Python lab | Parquet/DuckDB, HFTBacktest challenger F1/F2, diagnostics Alphalens, ABIDES F4 stress only, rapports et calibration |
 | Replay | événements historiques via les interfaces du core |
 | Shadow | marché live, vrais plans, aucun ordre envoyé |
 | Micro-live | faible capital validé, calibration fills/latence |
 
-Python ne prend aucune décision synchrone du hot path. C++ n'entre que si un
-profil et un benchmark prouvent une valeur nette.
+Python ne prend aucune décision synchrone du hot path. C++ n'entre que si un profil et un benchmark prouvent une valeur nette. NautilusTrader (Rust) et SDK Rust Hyperliquid sont comparés aux implémentations minimales derrière FeedAdapter, PrecisionEngine, Signer, ExecutionTransport et ReconciliationEngine ; pas de moteur générique importé. Le core ne dépend d'aucun framework candidat avant promotion.
 
 ## Déploiement initial
 
@@ -157,11 +157,13 @@ Fees/Precision ───┘                                  │
 Simulator → Sizing/Portfolio → Inventory/Capital → Risk/Reservation
 Risk/Reservation → Execution → Recovery/Reconciliation → Accounting
 All events → Recorder → Replay/Research → calibrated/versioned artifacts
+                               ├→ feed / adapter parity
+                               ├→ HFTBacktest F1/F2 challengers
+                               └→ factor / F4 stress / infra benchmarking
 Infrastructure/Deployment/Monitoring support every live boundary
 ```
 
-Les cycles de données sont autorisés via événements immuables/versionnés; les
-dépendances d'appel du hot path restent acycliques.
+Les cycles de données sont autorisés via événements immuables/versionnés; les dépendances d'appel du hot path restent acycliques. Les challengers consomment des copies immuables, des fixtures ou un ReplayFeed. Aucun état parallèle n'est autoritaire, aucune seconde signature ni seconde émission d'ordre. Seul un artefact approuvé et versionné (Capability Manifest, avec preuve et domaine de validité) revient au core.
 
 ## Propriétés de sûreté transverses
 
@@ -173,3 +175,22 @@ RISK WHEN UNRECONCILED; NO EV OVERRIDES HARD SAFETY.
 
 SRC-001..008; autorité détaillée dans `_analysis/SOURCE_INVENTORY.md` et
 `TRACEABILITY_MATRIX.md`.
+
+## Frontières d'intégration et chemin de promotion
+
+```text
+Public snapshots + incremental candidate (independent feed sessions)
+    → RAW / quality / recorder order
+    → normalized contracts → ONE authoritative BookEngine projection
+    → unchanged Rust route, NetConvert, risk and reservation core
+    → ONE ExecutionTransport / Signer / nonce owner / order ledger
+    → actual exchange fills, reconciliation, accounting
+                       │
+                       └─ immutable research exports
+                          → baseline vs candidate (same manifest)
+                          → parity / fault tests / performance / economics
+                          → KEEP / ADAPT / SKIP / INCONCLUSIVE
+                          → reviewed Capability Manifest + rollback
+```
+
+En shadow, la seconde projection est isolée et ne prend aucune décision réelle. Aucune source compact delta n'est fusionnée avec un snapshot d'une autre session. Les feeds candidat/baseline sont comparés à état/temps comparables ; divergence non expliquée invalide la capacité. Les coûts (compute, réseau, archive, maintenance, licence) sont pris en compte dans InfrastructureROI. QF-001..110, 46 modules, INV-001..030, topology single-process, M0..M5 et 26 phases inchangés. Le [plan de comparaison](research/README.md) et [ADR-019](decisions/ADR-019-external-challengers.md) précisent les frontières. Aucun gain mesuré ni dépendance promue.

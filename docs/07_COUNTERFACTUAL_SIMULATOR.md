@@ -17,6 +17,9 @@ ReplayFeed + PointInTimeState + ExecutionPlan + RunManifest
   → optional aggregate/cross-market response
   → fills, residual exposure, recovery, accounting
   → outcome distribution + confidence gates
+
+Offline only: same manifest → HFTBacktest F1/F2 challenger → parity/error report
+              synthetic agent scenarios → ABIDES F4/P5 stress report
 ```
 
 ## Temps d'arrivée
@@ -27,8 +30,7 @@ autre exchange. Clock et RNG sont injectés et leurs seeds/version dans le run.
 
 ## Deux modes
 
-- `EXOGENOUS_REPLAY`: le futur historique demeure exogène; notre ordre subit le
-  book mais ne prétend pas modifier le flux enregistré. Baseline/audit.
+- `EXOGENOUS_REPLAY`: le futur historique demeure exogène; notre ordre subit le book mais ne prétend pas modifier le flux enregistré. Baseline/audit ; un moteur externe ne peut attribuer une profondeur déjà consommée à plusieurs intentions dans une simulation économique conjointe. Si le challenger ne représente pas ce cas, limiter à une intention isolée et déclarer la limite.
 - `INTERACTIVE_COUNTERFACTUAL`: branche ShadowBook, consomme mécaniquement,
   génère réponse agrégée et cross-market pendant un horizon borné, puis rejoin
   policy explicite. `RESEARCH` avant calibration.
@@ -45,10 +47,10 @@ shadow order et rester disponible sans règle de rejoin.
 | Niveau | Contenu | Usage |
 |---|---|---|
 | F0 | historique, aucune intervention | determinism/baseline |
-| F1 | latence + consommation mécanique | taker validation initiale |
-| F2 | queue/fill maker | MT après calibration |
+| F1 | latence + consommation mécanique | taker validation initiale ; HFTBacktest IOC/latency challenger isolé |
+| F2 | queue/fill maker | MT après calibration ; HFTBacktest risk-adverse/probabilistic baselines |
 | F3 | réponse agrégée/cross-market | capacité/impact avancés |
-| F4 | interactif/agents | recherche/stress uniquement |
+| F4 | interactif/agents | recherche/stress uniquement ; ABIDES référence |
 
 Une seule architecture et des composants activables; le RunManifest déclare la
 fidelity. Une sortie ne peut revendiquer une fidélité supérieure à ses données.
@@ -72,3 +74,7 @@ résumés versionnés; pas de Monte Carlo lourd synchrone.
 ## Sources
 
 SRC-008 simulateur, SRC-007 participants, SRC-004 Formula Book, SRC-005 Data.
+
+## Contrat de comparaison F1/F2
+
+Le `ShadowBook` reste propriétaire de l'overlay mécanique, `ExchangeEmulator` des événements d'ordre et `ReplayEngine` de l'ordre point-in-time. HFTBacktest n'est pas une source de vérité sur la réponse du marché : son replay n'altère pas le carnet historique sous nos ordres. Comparaison sur le même état, même quantité/limite/latence, mêmes fees et règles de précision ; output Fill/Order normalisé, deltas et qualité, pas de réutilisation du même volume entre routes. Modèles de latence interpolés utilisant des mesures futures : oracle descriptif distinct, jamais feature online ou calibration test-to-train. Maker ALO/GTX mapping à vérifier, modèles de queue calibrés OOS, pas de fill garanti à partir de L2. Voir [hftbacktest-parity](research/hftbacktest-parity/README.md).

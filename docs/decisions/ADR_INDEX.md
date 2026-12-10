@@ -24,6 +24,7 @@ propriétaire/reviewer.
 | [ADR-016](ADR-016-no-saas-hot-path.md) | No SaaS hot-path dependency |
 | [ADR-017](ADR-017-no-black-scholes-core.md) | No Black-Scholes core |
 | [ADR-018](ADR-018-docker-client-distribution.md) | Docker client distribution |
+| [ADR-019](ADR-019-external-challengers.md) | Selective external challengers, benchmark before promotion |
 
 Voir aussi `SUPERSEDED_DECISIONS.md`; un ADR futur est requis pour cross-venue
 trading, multi-writer account ownership ou activation F4/agent models.

@@ -10,8 +10,7 @@ simulation et risk gates.
 
 Pour chaque marché : spread/mid, profondeurs par bandes, QI/MLOFI, OFI par
 niveaux/fenêtres, microprice/dislocation, log returns/RV/volatility/jump score,
-trades, depth/volume participation, freshness et data-quality. L'état est mis à
-jour au fil des events, pas recalculé lourdement à la détection.
+trades, depth/volume participation, freshness et data-quality. L'état est mis à jour au fil des events, pas recalculé lourdement à la détection. Les diffs de `l2` sont des changements de niveaux observés, pas des événements L3 individuels ; un niveau supprimé peut sortir de la profondeur observable sans annulation démontrée.
 
 ## OFI
 
@@ -49,3 +48,7 @@ QF-001..006, 028..043, 094..104.
 ## Sources
 
 SRC-002/007, SRC-004 Formula Book, SRC-005 Risk/Data.
+
+## Qualité par source et ablation
+
+Les features prix/taille comparables peuvent être recalculées depuis `l2` après validation de parité. Order count non fourni par diff = UNKNOWN (pas zéro), y compris niveaux non modifiés si le protocole ne garantit pas les changements de count seuls ; toute feature dépendante est indisponible ou recalculée sur une source indépendante validée. Ne jamais inventer queue/cancel/trade à partir d'une différence L2. Diagnostiquer séparément le coût du feed et la valeur informationnelle ; [feed protocol](research/feed-optimization/README.md). Les méthodes Alphalens servent uniquement à mesurer le lift marginal sur labels de route nets, pas à prédire un rendement de spot.

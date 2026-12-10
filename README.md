@@ -17,14 +17,15 @@ revue et approuvée.
 6. [Execution State Machine](docs/10_EXECUTION_STATE_MACHINE.md)
 7. [Roadmap d'implémentation](docs/17_IMPLEMENTATION_ROADMAP.md)
 8. [Revue requise](docs/REVIEW_REQUIRED.md)
+9. [Audit et plan de comparaison des challengers](docs/research/README.md)
 
 ## Contenu
 
 - 19 documents maîtres numérotés `00` à `18`;
 - 46 spécifications de modules;
-- 18 Architecture Decision Records proposés pour revue;
+- 19 Architecture Decision Records proposés pour revue (dont ADR-019, challengers externes);
 - un inventaire sourcé, une matrice de traçabilité et un audit final;
-- aucune dépendance ou logique de trading de production.
+- quatre dossiers de recherche comparatifs, sans dépendance ou logique de trading de production.
 
 ## Gouvernance
 

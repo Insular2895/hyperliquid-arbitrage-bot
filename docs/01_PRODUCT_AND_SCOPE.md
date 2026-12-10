@@ -21,6 +21,7 @@ les capacités par maturité M0→M5.
 - TT/MT pour OWA, TTT/MTT pour triangles, protected IOC et ALO.
 - Graph venue-aware, inventaire CORE/TRANSIT/EXCLUDED, bridge interne.
 - Recorder, replay déterministe, simulateur contrefactuel progressif.
+- Interfaces existantes permettant de comparer feed public snapshot / incrémental, adaptateurs Rust et simulateurs offline, sans multiplier les core engines.
 - Déploiement client isolé et opérations sûres.
 
 ## Non-objectifs actifs
@@ -51,3 +52,7 @@ des opérations sûres. « Le code tourne » n'est pas une validation stratégiq
 
 Architecture/scope : `LOCKED FOR REVIEW`. Paramètres, modèles, capital et
 infrastructure : `CALIBRATED/LEARNED/OPEN` selon `OPEN_ITEMS.md`.
+
+## Scope des challengers
+
+NautilusTrader et SDK Rust Hyperliquid : transport/parsing/precision/signature/reconciliation candidats, jamais moteur de stratégie. HFTBacktest : challenger offline F1/F2, pas de remplacement de ShadowBook. ABIDES : F4/P5 stress ultérieur, pas une preuve de marché réel. Alphalens : validation offline, Godzilla : méthodologie de mesure. Voir [research](research/README.md). Aucun changement du périmètre spot same-venue, des modes TT/MT/TTT/MTT, ou des restrictions live.

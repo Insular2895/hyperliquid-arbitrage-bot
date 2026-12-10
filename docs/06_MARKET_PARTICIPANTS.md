@@ -18,7 +18,7 @@ opportunités exécutées, rejetées, proches du seuil et périodes normales pou
 1. Survie empirique stratifiée : champion initial.
 2. Hazard discret calibré : challenger interprétable.
 3. GBDT/survival ML : seulement si lift OOS.
-4. Hawkes, queue-reactive et agent simulation : `RESEARCH`/stress tests.
+4. Hawkes, queue-reactive et agent simulation (ABIDES comme référence) : `RESEARCH`/stress tests, F4/P5 uniquement.
 
 Training Python offline; artefact signé/versionné; inférence Rust bornée. Un
 challenger n'est promu que si calibration, tail risk, economic lift et coût de
@@ -52,9 +52,7 @@ simulateur. Pas de matrice dense globale naïve ni d'inférence causale automati
 ## Maker
 
 Estimer fill CDF/survival, partial probability, time-to-fill, adverse selection,
-edge survival après fill et recovery. Avec L2, queue position est un intervalle
-pessimiste/optimiste/probabiliste; avec L4, utiliser seulement la fidélité
-réellement observée. Maker expiry est calibrée.
+edge survival après fill et recovery. Avec L2, queue position est un intervalle pessimiste/optimiste/probabiliste; HFTBacktest fournit challengers RiskAdverseQueueModel et ProbQueueModel (offline F2). Ne jamais prendre un snapshot diff pour un ordre individuel, ni assimiler disparition de niveau à cancel certain. Avec L4, utiliser seulement la fidélité réellement observée. Maker expiry est calibrée.
 
 ## Fallback
 
@@ -64,3 +62,7 @@ empirique conservateur ou mode taker; jamais extrapolation silencieuse.
 ## Sources
 
 SRC-007 et QF-044..058, 081..104.
+
+## Recherche comparative
+
+Survie empirique reste champion initial. HFTBacktest permet une comparaison conditionnelle latence/fill/queue ; ABIDES propose un scheduler discret et scénarios synthétiques, pas une représentation fidèle d'Hyperliquid. Séparer P0..P5 de F0..F4. Voir [quantitative validation](research/quantitative-validation/README.md) et [HFTBacktest parity](research/hftbacktest-parity/README.md).
